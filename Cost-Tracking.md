@@ -1,5 +1,3 @@
-# Cost Tracking
-
 Every orchestrated task writes one cost record: what each dispatch cost and whether it earned its keep. After a few records, the roster and the marching orders are tuned on that data rather than on impressions.
 
 ## Where records go

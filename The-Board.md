@@ -1,5 +1,3 @@
-# The Board
-
 The board is a live status page for orchestrated work: one block per session, with an activity log and one card per task moving through its stages. The person running the agents can see what each agent is doing, what it last reported and how long it has been quiet, without reading transcripts.
 
 The page code lives in [Orc-Dashboard](https://github.com/Co0pDawg/Orc-Dashboard) (the page is named Orc-istrator). The page only reads; the orchestrator and its agents write the data.

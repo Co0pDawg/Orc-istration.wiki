@@ -1,5 +1,3 @@
-# Supported Tools
-
 One adapter per tool (`adapters/<tool>.mjs`) turns the tool-neutral rulebook and roles into that tool's native files. The full loop has run live only on Claude Code, with the earlier Claude-only rulebook, and Antigravity CLI has had one live run of a generated agent; the other five are verified by golden-file tests against each tool's documented format.
 
 Each adapter also lists its gaps. `node tools/orc.mjs build` prints them and appends them to the generated rulebook, so agents on that tool read what their tool cannot do.

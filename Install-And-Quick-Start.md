@@ -1,5 +1,3 @@
-# Install And Quick Start
-
 The generator and installer is one Node script, `tools/orc.mjs`, with no dependencies. This page lists the exact commands to build, check and install the agent files for a tool, and to start the local board.
 
 ## Prerequisites

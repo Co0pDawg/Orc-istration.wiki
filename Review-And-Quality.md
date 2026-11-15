@@ -1,5 +1,3 @@
-# Review And Quality
-
 Every change that goes through the build loop gets an independent adversarial review before a person sees it: a refuter, who did not write the code, tries to prove it wrong. After that, the orchestrator picks a pre-PR review tier sized to what the diff touches. Small fixes the orchestrator makes inline (a one-line change, anything under about five tool calls) skip the loop.
 
 ## The refuter's review

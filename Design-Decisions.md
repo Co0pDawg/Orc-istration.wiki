@@ -1,5 +1,3 @@
-# Design Decisions
-
 Each entry gives a decision, the alternative it was weighed against, and why. The file named at the end of each entry holds the recorded reason, or the code whose behaviour shows it.
 
 ## Scouts return locations only

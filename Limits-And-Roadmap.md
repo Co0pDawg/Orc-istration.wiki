@@ -1,5 +1,3 @@
-# Limits And Roadmap
-
 This page lists what has not been verified and what is not built yet. It makes no promises about dates.
 
 ## Verification limits

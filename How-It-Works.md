@@ -1,5 +1,3 @@
-# How It Works
-
 The orchestrator plans, dispatches and reviews; subagents on cheaper or more capable models do the searching, building and checking. This page walks through who does what and what has to be true before a change counts as done.
 
 ## The orchestrator's role

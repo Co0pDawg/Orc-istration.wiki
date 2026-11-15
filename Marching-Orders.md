@@ -1,5 +1,3 @@
-# Marching Orders
-
 The marching orders are the ten-item brief the orchestrator writes for every dispatch, always in the same order. A subagent knows only what the brief tells it, so the brief is the main lever on cost and accuracy.
 
 ## The ten items and why each exists

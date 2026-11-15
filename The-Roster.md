@@ -1,5 +1,3 @@
-# The Roster
-
 Five roles cover the work: a scout, a researcher, a builder, a refuter and a debugger. Each is a tool-neutral file in `roles/*.md` with a tier, an access level and a fixed report format, which the generator turns into each tool's agent files.
 
 ## At a glance

@@ -1,1 +1,58 @@
-Welcome to the Orc-istration wiki!
+# Orc-istration
+
+Orc-istration is a method and toolkit for running a team of AI coding agents the way a lead runs a small engineering team. One orchestrator plans and reviews, cheap agents search, expensive agents build, and an adversarial reviewer tries to break each built change before a person sees it.
+
+## What it is
+
+- **The orchestrator** is the main chat session. It writes specs, dispatches agents, reads their reports and makes the judgment calls. It does not do bulk reading or bulk editing itself.
+- **A subagent** is a separate agent the orchestrator starts with a written brief. It works in its own context and returns a short report.
+- **A tier** (Low, Mid, High) says how capable, and how costly, a subagent's model is. Each tool maps tiers to its own models.
+- **The marching orders** are the ten-item brief every dispatch carries.
+- **The refuter** is the reviewer whose task is to prove a change wrong.
+- **The board** is a live status page with one card per task.
+
+One tool-neutral rulebook (`AGENTS.md`) and five role files (`roles/*.md`) are turned into native agent files for seven tools by `tools/orc.mjs`.
+
+## The loop at a glance
+
+```mermaid
+flowchart LR
+  S["Scout: locations"] --> O
+  R["Researcher: cited facts"] --> O
+  O["Orchestrator writes spec"] --> B["Builder implements"]
+  B --> F["Refuter tries to break it"]
+  F -- "REWORK" --> B
+  F -- "ACCEPT" --> D["Orchestrator reads diff"]
+  D --> P["Pre-PR review"]
+  P --> PR["Pull request"]
+```
+
+## Start here
+
+- **Two minutes, want the idea:** [[How It Works]], then [[Review And Quality]].
+- **Want to know what it costs and whether it pays off:** [[Cost Tracking]].
+- **Want to try it:** [[Install And Quick Start]], then [[Supported Tools]].
+- **Want to write briefs for agents:** [[Marching Orders]] and [[The Roster]].
+- **Want the reasoning behind the rules:** [[Design Decisions]] and [[Limits And Roadmap]].
+
+## Page index
+
+| Page | What it covers |
+|---|---|
+| [[How It Works]] | The orchestrator's role, the tiers, the build loop, what "done" means |
+| [[The Roster]] | The five roles: what each does and must not do |
+| [[Marching Orders]] | The ten-item brief, why each item exists, a worked example |
+| [[Review And Quality]] | Adversarial review, mutation checks, pre-PR review tiers |
+| [[The Board]] | The live status board: what it shows, its backends and data model |
+| [[Supported Tools]] | The seven tools: generated files, model mapping, gaps, verification |
+| [[Install And Quick Start]] | Exact commands to build, check and install |
+| [[Cost Tracking]] | The cost log, value labels and the first review |
+| [[Design Decisions]] | Decisions, the alternatives, and why |
+| [[Limits And Roadmap]] | What is not verified and what is not done |
+
+## Repositories
+
+- [Orc-istration](https://github.com/Co0pDawg/Orc-istration): the rulebook, roles, adapters and generator.
+- [Orc-Dashboard](https://github.com/Co0pDawg/Orc-Dashboard): the board page (named Orc-istrator) and its local backend.
+
+Next: [[How It Works]]

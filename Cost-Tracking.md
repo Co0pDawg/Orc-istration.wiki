@@ -1,0 +1,65 @@
+# Cost Tracking
+
+Every orchestrated task writes one cost record: what each dispatch cost and whether it earned its keep. After a few records, the roster and the marching orders are tuned on that data rather than on impressions.
+
+## Where records go
+
+`~/.claude/orchestration/log/<date>-<project>-<slug>.md`, outside every project repo, because the roster applies to all of them. The records themselves are not tracked; the format is in `orchestration/README.md`.
+
+## Record format
+
+Header lines: date, project, branch, task, outcome (shipped, partial or abandoned, and what verification passed).
+
+One row per dispatch, in order. A continued agent gets its own row with its token delta, not the cumulative figure.
+
+| Column | Meaning |
+|---|---|
+| # | Dispatch order |
+| Agent | Roster name, or the orchestrator for inline work |
+| Model | As run |
+| Purpose | One line |
+| Tokens | From the completion notice |
+| Tools | Tool uses |
+| Time | Minutes |
+| Result | ACCEPT, REWORK, DONE, rows located |
+| Value | `earned`, `marginal` or `waste`, with the reason |
+
+Below the table: **Totals** (tokens, wall clock, and the orchestrator's own context size at start and end), **Loop signal** (what the builder and refuter loop caught, and which pre-PR review tier was used), and **Spec misses** (anything the marching orders got wrong that cost a dispatch).
+
+## The value labels
+
+- **earned**: the output changed what the orchestrator did next, or caught a real defect.
+- **marginal**: correct, but the orchestrator could have done it in under five tool calls.
+- **waste**: wrong, ignored or duplicated.
+
+## The first review
+
+From 13 records (`orchestration/README.md`):
+
+- About 14.5M subagent tokens over about 110 dispatches.
+- Of the dispatches the review labelled: 80 earned, 9 marginal, 4 waste.
+- The High tier took about 75% of the spend.
+- Refuters earned in 6 of 7 runs, but twice missed requirement-level defects that pre-PR review agents caught.
+- Scouts were half marginal: overlapping briefs, and design questions sent to a locator.
+- All 4 wastes were rate-limit failures or a dispatch started in the wrong folder.
+
+## What changed because of it
+
+| Finding | Change |
+|---|---|
+| Rate-limit failures | At most three High-tier agents in flight |
+| Scouts half marginal | Scouts for locations only; one question per scout |
+| Requirement defects past the loop | A data-precondition item in the marching orders |
+| Orchestrator share unmeasurable | A mandatory orchestrator-context line in every record |
+
+The first week's 13 records all said "unmeasured" for the orchestrator's context, which left the main question unanswerable; that is why the line became mandatory.
+
+## The target
+
+The orchestrator should stay under 20% of a task's total tokens. The second review compares the orchestrator-context deltas with subagent tokens per task to test that.
+
+## Review questions
+
+`orchestration/README.md` lists ten yes-or-no or numeric questions for each review, among them whether the rate-limit guard held, whether scouts are worth keeping, refuter precision, and where builder tokens went. Each answer is written as a dated section, with a note of which questions led to a change.
+
+Next: [[Design Decisions]]

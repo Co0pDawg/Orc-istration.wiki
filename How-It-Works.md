@@ -1,0 +1,54 @@
+# How It Works
+
+The orchestrator plans, dispatches and reviews; subagents on cheaper or more capable models do the searching, building and checking. This page walks through who does what and what has to be true before a change counts as done.
+
+## The orchestrator's role
+
+The orchestrator is the main session, on whatever model it runs. It:
+
+- plans the work and writes the spec for each dispatch;
+- dispatches agents by their roster name, so each runs on its tier's model;
+- reads reports, settles conflicting findings by reading the code itself, and makes the judgment calls;
+- integrates the result and reads the final diff before reporting anything done.
+
+It does not bulk-read code, bulk-refactor or write docs when a cheaper agent can. Small work stays inline with no agent: a one-line fix, a single search, anything under about five tool calls.
+
+## The tiers
+
+| Tier | Used for | Example mapping (Claude Code) |
+|---|---|---|
+| Low | Locating files and symbols (scout) | haiku |
+| Mid | Reading and reporting facts (researcher) | sonnet, high effort |
+| High | Building, refuting, debugging | opus, high effort |
+
+Roles name a tier, never a model. `models.json` maps tiers to models per tool, and an untracked `models.local.json` overrides that per machine. A model can be overridden for a single dispatch only, for example a Mid-tier refuter after a very large builder run.
+
+## The build loop, step by step
+
+1. **Locate and read.** If the orchestrator needs locations, it sends one scout per question. If it needs facts from docs or source, it sends a researcher. Questions that decide a design go to a researcher or the orchestrator's own search, never a scout.
+2. **Spec.** The orchestrator writes the [[Marching Orders]]: goal, scope, what may change, commands to verify, traps, output cap, known facts, scratch path, data precondition, board card.
+3. **Build.** A builder implements exactly the spec, runs the build and the filtered tests for what it touched, and mutation-checks at least one new test. If the spec cannot be met inside scope, it stops and reports BLOCKED.
+4. **Refute.** A fresh refuter reads the whole changed files, searches for other callers, reruns the tests itself, and checks the spec line by line. It returns ACCEPT or REWORK with must-fixes.
+5. **Integrate.** The orchestrator reads the diff, runs each full test project once in the background while the refuter does its static pass, and picks a pre-PR review tier (see [[Review And Quality]]).
+6. **Pull request.** The orchestrator opens a pull request for a person to review.
+
+## The rework rule
+
+On REWORK, the must-fixes go to the same builder, continued so its context survives, and then a fresh refuter reviews again. After two REWORK rounds the orchestrator stops the loop, reads the diff itself and decides.
+
+## What "done" means
+
+- **Fresh evidence.** Builder and refuter reports give test-run timestamps against the time of the last edit. A green run older than the last edit is not evidence.
+- **The orchestrator reads the final diff.** No report, however confident, replaces that read.
+- **Defects are confirmed.** A defect an agent reports is confirmed by reading the code before it is filed, and the record says how it was confirmed.
+
+## Guards that keep the loop cheap and safe
+
+- At most three High-tier agents in flight; wider fan-outs are staged three and three.
+- Read-only agents may run in parallel. Two writers never touch the same files; parallel builders each get their own git worktree.
+- An agent that drifts off its orders is stopped, not waited on.
+- Every orchestrated task goes on [[The Board]] and writes a [[Cost Tracking]] record.
+
+The authority for all of this is `AGENTS.md` in the repo; this page summarises it.
+
+Next: [[The Roster]]

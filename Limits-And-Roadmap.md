@@ -1,0 +1,41 @@
+# Limits And Roadmap
+
+This page lists what has not been verified and what is not built yet. It makes no promises about dates.
+
+## Verification limits
+
+- **Claude Code** is the tool the method was developed on, and the only one the whole loop has run on. That was with the earlier Claude-only rulebook. The tool-neutral rewrite keeps every rule and gives each agent the same model, effort and tools, but it has not yet run a live session.
+- **Antigravity CLI** has been run live once: a headless run on 2026-11-15 loaded the generated scout agent and returned a correct answer. The builder, refuter and full loop have not been run there.
+- **Gemini CLI, Codex CLI, Cursor, GitHub Copilot CLI and OpenCode** are verified by golden-file tests against their documented formats only. None has been run live.
+- **Model ids** for Cursor and GitHub Copilot are not verified. Until they are set in `models.local.json`, Cursor agents use `inherit` and Copilot agents use the tool's default model.
+- **OpenCode** has one documented model id, so every tier uses it until others are set.
+
+## Feature limits
+
+- **Hooks are Claude Code extras.** The board reminder, the worklog (time tracking) and the sound alerts run only there. On other tools the board update after each agent report is a manual build-loop step.
+- **The artifact board** can be written only from Claude Code. Other tools use the local board.
+- **Read-only is soft on most tools.** Where a tool's allowlist still leaves a shell, or there is no allowlist (Codex), read-only roles rely on their role body.
+- **Platform.** The setup assumes Windows with PowerShell 7 and Git Bash. The worklog hooks and scheduled-task script need porting for macOS or Linux. Codex on Windows runs through WSL2.
+- **Rulebook size.** The Antigravity rulebook must stay under 24,000 bytes, which limits how much the shared rulebook can grow.
+- **Parallel agents on Gemini CLI** are not documented, so agents are dispatched one at a time there.
+
+## Not done yet
+
+- A live session on Claude Code with the regenerated, tool-neutral files.
+- A live run of the full loop (builder, refuter, board writes) on a tool other than Claude Code.
+- Live runs of the five tools verified by tests only.
+- Hooks, or an equivalent reminder, outside Claude Code.
+- Verified model ids for Cursor and GitHub Copilot.
+- A port of the worklog to macOS and Linux.
+
+## How limits are tracked
+
+- Each adapter keeps its gaps in code (`adapters/<tool>.mjs`, the `gaps` list). `build` prints them and appends them to that tool's rulebook, so an agent on the tool reads its own limits.
+- The per-tool notes (`adapters/<tool>.notes.md`) say how to dispatch, how tiers map, and what the tool lacks.
+- The incidents behind each rule are in `docs/rulebook-notes.md`.
+
+## Where to report
+
+Bugs and ideas go to the [Orc-istration issues](https://github.com/Co0pDawg/Orc-istration/issues) or the [Orc-Dashboard issues](https://github.com/Co0pDawg/Orc-Dashboard/issues). Pull requests go against `main`.
+
+Next: [[Home]]

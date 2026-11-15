@@ -1,0 +1,63 @@
+# The Board
+
+The board is a live status page for orchestrated work: one block per session, with an activity log and one card per task moving through its stages. The person running the agents can see what each agent is doing, what it last reported and how long it has been quiet, without reading transcripts.
+
+The page code lives in [Orc-Dashboard](https://github.com/Co0pDawg/Orc-Dashboard) (the page is named Orc-istrator). The page only reads; the orchestrator and its agents write the data.
+
+## What it shows
+
+![The board in its Sleek skin: a session with its activity log on the left and task cards showing stages and progress lines, using demo data](https://raw.githubusercontent.com/Co0pDawg/Orc-Dashboard/main/docs/screenshots/board-sleek.png)
+
+- A session block per orchestrated task, with its status, its current step and an activity log of dispatches and reports.
+- A card per task, with its stages (for example Build, Refute, Commit), the agent working it, its last progress lines, its note, tokens and commit.
+- A "quiet" timer since the newest event or progress line, which turns amber after 45 minutes.
+- Two skins: Sleek (light and dark) and 1337 (a terminal screen).
+
+![The same board in the 1337 terminal skin, using demo data](https://raw.githubusercontent.com/Co0pDawg/Orc-Dashboard/main/docs/screenshots/board-leet.png)
+
+Session search finds any session on any day:
+
+![Session search popover listing matching sessions, using demo data](https://raw.githubusercontent.com/Co0pDawg/Orc-Dashboard/main/docs/screenshots/search.png)
+
+## Two backends
+
+| Backend | Address | Who can write | How |
+|---|---|---|---|
+| Artifact | a private claude.ai artifact URL | Claude Code only | The ArtifactData tool, pinned with `if_version` |
+| Local | `http://localhost:8377/` | Any tool that runs a shell | `node <board repo>/local/board.js` |
+
+A machine picks its backend by the address in `board.local.md` beside the rulebook. Both take the same data. The local server binds 127.0.0.1, rejects foreign `Host` headers and requires a custom header on every write, so another web page cannot write to it.
+
+## Data model
+
+| Collection | One document per | Main fields |
+|---|---|---|
+| `sessions/<date>-<project>-<slug>` | orchestrated task | title, branch, status, started, updated, now, completed, events[] |
+| `cards/<id>` | task or builder round | session, order, title, agent, stages[], progress[], note, tokens, commit |
+| `timeline/<yyyy-MM-dd>` | day (Time page) | events, blocks, notes; written only by the worklog sync |
+
+`stages` is an array of `{label, state, started}` with state `done`, `active`, `rework`, `pending` or `skipped`. `progress` is a list of `{at, text}` lines posted by agents.
+
+## When the board is written
+
+| Moment | Who writes | What |
+|---|---|---|
+| Start | orchestrator | The session doc and one card per task, in one batch |
+| Dispatch | orchestrator, agent | The card's agent; an event naming the card; the agent turns its stage active |
+| Check-in, heartbeat | orchestrator | A sub-line on the dispatch event when something changed |
+| Report | agent, orchestrator | The stage turns done or rework, the note is set; the orchestrator sets tokens and logs the outcome |
+| Commit, PR opened | orchestrator | The card's commit; the session's draft PR |
+| Finish | orchestrator | Status Done, `completed`, a closing event |
+
+Agents write only their own card: progress lines, note and the one stage their brief names. The session doc and `tokens` are orchestrator work. A failed board write is reported once and never blocks the task.
+
+The authority is the ["Writing protocol" section of the Orc-Dashboard README](https://github.com/Co0pDawg/Orc-Dashboard#writing-protocol-the-orchestrator-and-its-agents). This table is a summary.
+
+## Running it locally
+
+```
+node local/board.js serve
+node local/board.js help
+```
+
+Next: [[Supported Tools]]

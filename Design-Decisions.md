@@ -18,7 +18,7 @@ Each entry gives a decision, the alternative it was weighed against, and why. Th
 ## Generated agent files are checked in
 
 - **Alternative:** generate them at install time only.
-- **Why:** the repo is designed to be checked out as `~/.claude`, so Claude Code reads the checked-in `CLAUDE.md` and `agents/*.md` directly. `check` regenerates them and fails if they drift from the sources. (`AGENTS.md`, `tools/orc.mjs`)
+- **Why:** the repo is designed to be checked out as `~/.claude`, so Claude Code reads the checked-in `CLAUDE.md`, `agents/*.md` and generated `commands/*.md` directly. `check` regenerates them and fails if they drift from the sources. (`CONTRIBUTING.md`, `tools/orc.mjs`)
 
 ## A rulebook size cap
 
@@ -28,7 +28,7 @@ Each entry gives a decision, the alternative it was weighed against, and why. Th
 ## The installer refuses hand-written files
 
 - **Alternative:** overwrite whatever is at the target path.
-- **Why:** a user's own rules file must not be lost. `install` replaces only files it generated, requires `--force` (with a backup) for anything else, and never deletes. (`tools/orc.mjs`)
+- **Why:** a user's own rules file must not be lost. `install` replaces only files it generated, requires `--force` (with a backup) for anything else, and deletes only an untouched file it installed for a role that no longer exists. (`tools/orc.mjs`)
 
 ## Full test suites run once, at the end
 
@@ -39,6 +39,36 @@ Each entry gives a decision, the alternative it was weighed against, and why. Th
 
 - **Alternative:** the full review panel on every change.
 - **Why:** review took about a third of agent tokens, and on seven refuter-accepted, test-only changes the full panel found one doc-wording issue and otherwise nits. Changes with product code still get Full. (`docs/rulebook-notes.md`)
+
+## Inline accept of a small rework
+
+- **Alternative:** a fresh refuter after every REWORK round.
+- **Why:** when the must-fixes were two missing tests and one path guard, rerunning the tests and both surviving mutants proved the fix and saved about 175k tokens. (`docs/rulebook-notes.md`)
+
+## Review leads are verified, never dropped
+
+- **Alternative:** explorers report only what they are sure of, or ask doubts as questions.
+- **Why:** a lead costs one verification; a dropped real defect ships. Leads go to the owning explorer or a verifier, and a refuted one leaves the report. (`review/contract.md`, `review/PROCEDURE.md`)
+
+## Workflows read the target repo's settings
+
+- **Alternative:** one copy of each workflow per repo, with its commands written in.
+- **Why:** a workflow is written once and reads the tracker, base branch and commands from the repo's Project settings, then git, then one question; a step missing a setting stops and names it. (`workflows/README.md`)
+
+## The checkout is found at run time
+
+- **Alternative:** write this machine's path into the generated commands.
+- **Why:** generated files are checked in and shared, so they carry no machine path. The commands, skills and procedures look for `ORC_HOME`, then the rulebook's "Setup checkout" line, then `~/.claude`, which also lets a development clone serve as the setup. (`adapters/claude-code.mjs`, `orchestration/standards.md`)
+
+## Standards come from a cited archive, and never overwrite edits
+
+- **Alternative:** hand-written standards per repo, or a generator that overwrites.
+- **Why:** each archive rule is paraphrased and cited to a primary source, with no company names, since the archive is public. `apply` refuses an edited or hand-written file, or one whose stacks it would drop, unless forced, and then keeps a backup. (`CONTRIBUTING.md`, `orchestration/standards.md`)
+
+## Sprint mode cuts ceremony, not agents
+
+- **Alternative:** the normal loop under a clock.
+- **Why:** agent runs take minutes, but one multi-slice task took 3h 40m, mostly rework chains, a review stage and a long fix round. Sprint mode waives those for one task and keeps the diff read and a real run. (`orchestration/sprint.md`)
 
 ## Local board writes go through one CLI with JSON on stdin
 

@@ -23,16 +23,18 @@ Roles name a tier, never a model. `models.json` maps tiers to models per tool, a
 
 ## The build loop, step by step
 
-1. **Locate and read.** If the orchestrator needs locations, it sends one scout per question. If it needs facts from docs or source, it sends a researcher. Questions that decide a design go to a researcher or the orchestrator's own search, never a scout.
+1. **Prepare, locate and read.** The orchestrator first fetches and compares the checkout with its remote, so the spec is not written against stale code; one spec was written 82 commits behind. Before the first build in a repo without `STANDARDS.md`, it runs the standards setup (see [[Repo Standards]]). If the orchestrator needs locations, it sends one scout per question. If it needs facts from docs or source, it sends a researcher. Questions that decide a design go to a researcher or the orchestrator's own search, never a scout.
 2. **Spec.** The orchestrator writes the [[Marching Orders]]: goal, scope, what may change, commands to verify, traps, output cap, known facts, scratch path, data precondition, board card.
-3. **Build.** A builder implements exactly the spec, runs the build and the filtered tests for what it touched, and mutation-checks at least one new test. If the spec cannot be met inside scope, it stops and reports BLOCKED.
+3. **Build.** A builder implements exactly the spec, runs the build and the filtered tests for what it touched, and mutation-checks at least one new test. It follows the repo's `STANDARDS.md` sections for the stacks it touches; the refuter checks the diff against their review checklists. If the spec cannot be met inside scope, it stops and reports BLOCKED.
 4. **Refute.** A fresh refuter reads the whole changed files, searches for other callers, reruns the tests itself, and checks the spec line by line. It returns ACCEPT or REWORK with must-fixes.
-5. **Integrate.** The orchestrator reads the diff, runs each full test project once in the background while the refuter does its static pass, and picks a pre-PR review tier (see [[Review And Quality]]).
-6. **Pull request.** The orchestrator opens a pull request for a person to review.
+5. **Integrate.** The orchestrator reads the diff, runs each full test project once in the background while the refuter does its static pass, and picks a pre-PR review tier: Light, or Full, which runs the [[Review Panel]] (see [[Review And Quality]]).
+6. **Pull request.** The orchestrator opens a draft pull request for a person to review.
 
 ## The rework rule
 
 On REWORK, the must-fixes go to the same builder, continued so its context survives, and then a fresh refuter reviews again. After two REWORK rounds the orchestrator stops the loop, reads the diff itself and decides.
+
+When the must-fixes are only tests plus one small guard, the orchestrator may accept inline instead of sending a second refuter: it reruns the tests after the builder's last edit and every mutant the refuter saw survive, and records that it accepted. The first time, that saved about 175k tokens (`docs/rulebook-notes.md`).
 
 ## What "done" means
 
@@ -44,9 +46,10 @@ On REWORK, the must-fixes go to the same builder, continued so its context survi
 
 - At most three High-tier agents in flight; wider fan-outs are staged three and three.
 - Read-only agents may run in parallel. Two writers never touch the same files; parallel builders each get their own git worktree.
+- Before switching a branch or resetting a checkout another session may use, the orchestrator checks the board for a session in that repo today and works in a separate worktree.
 - An agent that drifts off its orders is stopped, not waited on.
 - Every orchestrated task goes on [[The Board]] and writes a [[Cost Tracking]] record.
 
-The authority for all of this is `AGENTS.md` in the repo; this page summarises it.
+For a timeboxed build the user asks for, [[Sprint Mode]] shrinks this loop for one task. The authority for all of this is `AGENTS.md` in the repo; this page summarises it.
 
 Next: [[The Roster]]

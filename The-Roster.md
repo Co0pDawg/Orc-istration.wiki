@@ -1,4 +1,4 @@
-Five roles cover the work: a scout, a researcher, a builder, a refuter and a debugger. Each is a tool-neutral file in `roles/*.md` with a tier, an access level and a fixed report format, which the generator turns into each tool's agent files.
+Five core roles cover the build loop: a scout, a researcher, a builder, a refuter and a debugger. Six more run the [[Review Panel]]. Each is a tool-neutral file in `roles/*.md` with a tier, an access level and a fixed report format, which the generator turns into each tool's agent files.
 
 ## At a glance
 
@@ -25,15 +25,15 @@ Five roles cover the work: a scout, a researcher, a builder, a refuter and a deb
 
 ## Builder
 
-- **Does:** implements exactly the spec, runs the build and the filtered tests, mutation-checks at least one new test.
+- **Does:** implements exactly the spec, runs the build and the filtered tests, mutation-checks at least one new test. Follows the repo's `STANDARDS.md` sections for the stacks it touches and says which it applied.
 - **Must not:** touch files outside scope (it stops with BLOCKED instead), commit or push unless told, or review its own work.
 - **Reports:** `STATUS` (DONE, BLOCKED, PARTIAL), `CHANGED`, `DEVIATIONS`, `VERIFIED`, `NOT VERIFIED`, `BOARD`.
 - **Rule of use:** smallest diff that meets the spec; failing output pasted verbatim, never summarised as minor.
 
 ## Refuter
 
-- **Does:** starts from the diff, the spec and the builder's report; reads whole changed files; searches for sibling implementations and other callers; reruns build and tests; checks the spec line by line.
-- **Must not:** edit files or commit, even when its tools would allow it. Its one write is board progress.
+- **Does:** starts from the diff, the spec and the builder's report; reads whole changed files; searches for sibling implementations and other callers; reruns build and tests; checks the spec line by line. Checks the diff against the review checklist of every `STANDARDS.md` section whose stack it touches.
+- **Must not:** edit files or commit, even when its tools would allow it. Its one write is board progress. On Claude Code with the artifact board it has no board tool, so the orchestrator moves its stage (see [[The Board]]).
 - **Reports:** `VERDICT` (ACCEPT or REWORK), `RERAN`, numbered `MUST-FIX` items (file, line, failure scenario, fix), `SPEC GAPS`.
 - **Rule of use:** defaults to REWORK when uncertain, and treats "tests pass" as a claim, not evidence.
 
@@ -43,6 +43,19 @@ Five roles cover the work: a scout, a researcher, a builder, a refuter and a deb
 - **Must not:** guess when it cannot reproduce, shotgun fixes, or edit unless the orders allow it.
 - **Reports:** `REPRODUCED`, `ROOT CAUSE` (`path:line`), `RULED OUT`, `FIX`, `VERIFY`.
 - **Rule of use:** only for failures that are not obvious; ordinary red tests go back to the builder.
+
+## The review-panel roles
+
+| Role | Tier | Job |
+|---|---|---|
+| review-code-explorer | High | Correctness, security, design and simplicity lanes |
+| review-failure-explorer | High | Swallowed, hidden or misreported failures |
+| review-docs-explorer | High | Comment and doc accuracy |
+| review-checklist-explorer | Mid | Tests, UI tests, stale secondary artifacts, ticket coverage |
+| review-design-explorer | High | The design lanes, on large diffs only |
+| review-verifier | High | Settles leads; raises under-rated items |
+
+All six are read-only and run only inside the review panel. They report findings, leads and questions per `review/contract.md`; see [[Review Panel]].
 
 ## Shared rules
 

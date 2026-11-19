@@ -9,7 +9,7 @@ The page code lives in [Orc-Dashboard](https://github.com/Co0pDawg/Orc-Dashboard
 - A session block per orchestrated task, with its status, its current step and an activity log of dispatches and reports.
 - A card per task, with its stages (for example Build, Refute, Commit), the agent working it, its last progress lines, its note, tokens and commit.
 - A "quiet" timer since the newest event or progress line, which turns amber after 45 minutes.
-- Two skins: Sleek (light and dark) and 1337 (a terminal screen).
+- Two skins: Sleek (light and dark) and 1337 (a terminal screen), with built-in color themes and a theme editor (Settings > Customize colors).
 
 ![The same board in the 1337 terminal skin, using demo data](https://raw.githubusercontent.com/Co0pDawg/Orc-Dashboard/main/docs/screenshots/board-leet.png)
 
@@ -24,17 +24,19 @@ Session search finds any session on any day:
 | Artifact | a private claude.ai artifact URL | Claude Code only | The ArtifactData tool, pinned with `if_version` |
 | Local | `http://localhost:8377/` | Any tool that runs a shell | `node <board repo>/local/board.js` |
 
-A machine picks its backend by the address in `board.local.md` beside the rulebook. Both take the same data. The local server binds 127.0.0.1, rejects foreign `Host` headers and requires a custom header on every write, so another web page cannot write to it.
+A machine picks its backend by the address in `board.local.md` beside the rulebook, or the Board line `install --board` writes into the rulebook. Both take the same data, and `export` and `import` move it between them. On Claude Code only roles with every capability (builder, debugger) keep the ArtifactData tool, so on the artifact backend the orchestrator moves the refuter's stage. The local server binds 127.0.0.1, rejects foreign `Host` headers and requires a custom header on every write, so another web page cannot write to it.
 
 ## Data model
 
 | Collection | One document per | Main fields |
 |---|---|---|
-| `sessions/<date>-<project>-<slug>` | orchestrated task | title, branch, status, started, updated, now, completed, events[] |
+| `sessions/<date>-<project>-<slug>` | orchestrated task | title, ticket, branch, status, started, updated, now, completed, ado, github, pr, events[] |
 | `cards/<id>` | task or builder round | session, order, title, agent, stages[], progress[], note, tokens, commit |
 | `timeline/<yyyy-MM-dd>` | day (Time page) | events, blocks, notes; written only by the worklog sync |
 
-`stages` is an array of `{label, state, started}` with state `done`, `active`, `rework`, `pending` or `skipped`. `progress` is a list of `{at, text}` lines posted by agents.
+`stages` is an array of `{label, state, started}` with state `done`, `active`, `rework`, `pending` or `skipped`. `progress` is a list of `{at, text}` lines posted by agents. A session's `github` (`"owner/repo"`) makes its ticket and task links open GitHub issues instead of Azure DevOps work items; `pr` is `{id, url, status}` for the draft PR.
+
+Every `at` and `started` comes from the clock at the moment of the write (`date -Iseconds`), never an estimate: estimated times once ran 30 minutes ahead.
 
 ## When the board is written
 
@@ -57,5 +59,7 @@ The authority is the ["Writing protocol" section of the Orc-Dashboard README](ht
 node local/board.js serve
 node local/board.js help
 ```
+
+Open http://localhost:8377/. Any other CLI command starts the server by itself when nothing answers (`--no-start` turns that off). The port is `--port`, else `ORC_BOARD_PORT`, else 8377; the data folder is `ORC_BOARD_DATA`, else `~/.orc-board/data`. `node tools/orc.mjs costlog` drafts a cost record from a session (see [[Cost Tracking]]).
 
 Next: [[Supported Tools]]

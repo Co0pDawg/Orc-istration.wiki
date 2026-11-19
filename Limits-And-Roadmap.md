@@ -2,7 +2,7 @@ This page lists what has not been verified and what is not built yet. It makes n
 
 ## Verification limits
 
-- **Claude Code** is the tool the method was developed on, and the only one the whole loop has run on. That was with the earlier Claude-only rulebook. The tool-neutral rewrite keeps every rule and gives each agent the same model, effort and tools, but it has not yet run a live session.
+- **Claude Code** is the tool the method was developed on, and the only one the whole loop has run on. Since 2026-11-18 its sessions run on the files generated from the tool-neutral rulebook, installed from a development clone.
 - **Antigravity CLI** has been run live once: a headless run on 2026-11-15 loaded the generated scout agent and returned a correct answer. The builder, refuter and full loop have not been run there.
 - **Gemini CLI, Codex CLI, Cursor, GitHub Copilot CLI and OpenCode** are verified by golden-file tests against their documented formats only. None has been run live.
 - **Model ids** for Cursor and GitHub Copilot are not verified. Until they are set in `models.local.json`, Cursor agents use `inherit` and Copilot agents use the tool's default model.
@@ -11,6 +11,10 @@ This page lists what has not been verified and what is not built yet. It makes n
 ## Feature limits
 
 - **Hooks are Claude Code extras.** The board reminder, the worklog (time tracking) and the sound alerts run only there. On other tools the board update after each agent report is a manual build-loop step.
+- **Slash commands, skills and review metrics are Claude Code only.** Other tools follow `review/PROCEDURE.md`, `workflows/*.md`, `orchestration/standards.md` and `orchestration/sprint.md` by hand, and `metrics capture` reads only Claude Code transcripts.
+- **Headless dispatch** (`dispatch`) runs on Antigravity and Claude Code only.
+- **One tracker helper.** The workflows' tracker contract is implemented for Azure DevOps only (`tools/tracker/ado.ps1`). GitHub, GitLab or Jira needs a helper written to `docs/tracker-contract.md`.
+- **The `dotnet-azure-devops` profile** is too large for Antigravity's cap, so it works only with uncapped tools or as a project-level rules file.
 - **The artifact board** can be written only from Claude Code. Other tools use the local board.
 - **Read-only is soft on most tools.** Where a tool's allowlist still leaves a shell, or there is no allowlist (Codex), read-only roles rely on their role body.
 - **Platform.** The setup assumes Windows with PowerShell 7 and Git Bash. The worklog hooks and scheduled-task script need porting for macOS or Linux. Codex on Windows runs through WSL2.
@@ -19,7 +23,6 @@ This page lists what has not been verified and what is not built yet. It makes n
 
 ## Not done yet
 
-- A live session on Claude Code with the regenerated, tool-neutral files.
 - A live run of the full loop (builder, refuter, board writes) on a tool other than Claude Code.
 - Live runs of the five tools verified by tests only.
 - Hooks, or an equivalent reminder, outside Claude Code.

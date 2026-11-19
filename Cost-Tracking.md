@@ -2,7 +2,9 @@ Every orchestrated task writes one cost record: what each dispatch cost and whet
 
 ## Where records go
 
-`~/.claude/orchestration/log/<date>-<project>-<slug>.md`, outside every project repo, because the roster applies to all of them. The records themselves are not tracked; the format is in `orchestration/README.md`.
+`~/.claude/orchestration/log/<date>-<project>-<slug>.md`, outside every project repo, because the roster applies to all of them. The records are local data: not tracked, and not written by `install`. The format is in `orchestration/README.md`. The rulebook also names a `log/TEMPLATE.md` beside the records; it is local too, not in the repo, so a new machine writes its own from that format.
+
+`node tools/orc.mjs costlog --session <id>` drafts a record from the board: one row per dispatch event, with card tokens in their own table. It reads a local board (`--board <http://localhost:port> --board-repo <dir>`) or a board export file (`--board-export <file>`). Model, value, orchestrator context, loop signal and spec misses are left as `TODO` for the orchestrator.
 
 ## Record format
 
@@ -59,5 +61,7 @@ The orchestrator should stay under 20% of a task's total tokens. The second revi
 ## Review questions
 
 `orchestration/README.md` lists ten yes-or-no or numeric questions for each review, among them whether the rate-limit guard held, whether scouts are worth keeping, refuter precision, and where builder tokens went. Each answer is written as a dated section, with a note of which questions led to a change.
+
+The review panel keeps its own numbers: run logs, per-lane precision and per-run metrics (see [[Review Panel]]).
 
 Next: [[Design Decisions]]

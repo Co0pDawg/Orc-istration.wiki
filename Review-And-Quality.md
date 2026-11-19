@@ -10,8 +10,9 @@ A builder does not review its own work. The refuter gets the spec, the diff and 
 4. Checks the spec line by line. An unmet requirement is a must-fix.
 5. Checks the project's rulebook against the diff.
 6. Reports defects, not style preferences. Each must-fix names the file, the line, the failure scenario and the fix.
+7. Checks the diff against the review checklists of the repo's `STANDARDS.md` (see [[Repo Standards]]).
 
-It defaults to REWORK when uncertain. It never edits files.
+It defaults to REWORK when uncertain. It never edits files. When the must-fixes are only tests plus one small guard, the orchestrator may accept inline after rerunning the tests and the surviving mutants (see [[How It Works]]).
 
 ## Mutation checks, for a newcomer
 
@@ -29,11 +30,13 @@ After the loop, the orchestrator picks one tier before launching review.
 
 | Tier | When | What runs |
 |---|---|---|
-| **Light** | All three hold: the diff is tests and docs only (test-hook attribute edits count); the refuter returned ACCEPT after mutation checks; the refuter's brief used the repo's test conventions as its checklist | A docs and comment review only, plus the orchestrator's own full diff read |
-| **Full** | Anything else: product code, schema or SQL, config, money or security paths, or no ACCEPT | Every review agent the repo's review skill selects, staged three and three |
+| **Light** | All three hold: the diff is tests and docs only (test-hook attribute edits count); the refuter returned ACCEPT after mutation checks; the refuter's brief used the repo's test conventions as its checklist | A docs and comment review only (the review panel's `comments` scope, as `/start` runs it), plus the orchestrator's own full diff read |
+| **Full** | Anything else: product code, schema or SQL, config, money or security paths, or no ACCEPT | The [[Review Panel]] (`review/PROCEDURE.md`), its explorers staged three and three |
 | **Escalate** | Light review or the orchestrator's diff read finds anything beyond doc wording | Switch to Full |
 
 Why Light exists: on seven refuter-accepted, test-only pull requests the full panel produced one doc-wording warning and otherwise only suggestions and nits, while review took about a third of agent tokens (`docs/rulebook-notes.md`). On changes with product code, the full panel found real issues, so Full stays the default.
+
+`node tools/orc.mjs review-tier [--base <ref>]` checks the first condition: it prints `Light-eligible` when every changed path is a test or a doc, else `Full` with the deciding paths. Prompts count as product, not docs: `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, `roles/`, `agents/`, `profiles/`, `standards/`, `orchestration/standards.md`, `orchestration/sprint.md` and similar paths make it `Full`. The refuter conditions it leaves to the orchestrator.
 
 **Nits** are fixed by the orchestrator inline only when cheap and in a file already in the diff; otherwise they are logged as not actioned. A builder round is never spent on nits alone.
 
@@ -45,4 +48,4 @@ When a builder or reviewer reports a defect, the orchestrator reads the code bef
 
 Builders run only the filtered tests for what they touched. The orchestrator runs each full test project once at the end, in the background, while the refuter does its static pass. This rule came from a loop where about three of seven hours went to re-running suites.
 
-Next: [[The Board]]
+Next: [[Review Panel]]

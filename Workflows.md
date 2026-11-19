@@ -1,0 +1,44 @@
+The workflows are procedures for the work around the build loop: taking a ticket, opening a pull request, reviewing a teammate's change, fixing a red pipeline. Each is a plain markdown file in `workflows/` that the orchestrator follows. None of them hardcodes a repo; they read every repo-specific fact from the repo they work on.
+
+## The six workflows
+
+| Workflow | Claude Code | What it does |
+|---|---|---|
+| `start.md` | `/start <ticket>` | Works a ticket end to end: fetch and judge it, plan, branch, grill, build loop with a commit and push per accepted task, full tests once, pre-PR review, durable-rules check. Progress shows as one live checklist comment on the ticket. It never opens the PR. |
+| `grill.md` | `/grill [plan]` | Interviews the developer on a plan until no decision is open, then appends a Decisions list. |
+| `draft-pr.md` | `/draft-pr` | Writes the description from the branch and its work items and opens a draft PR. Never an active one. |
+| `peer-review.md` | `/peer-review <PR>` | Reviews and fixes a teammate's PR on a `review/<id>-fix` branch, at a tier (S, M, L, XL) scored from the diff by `peer-review-score.sh`. |
+| `create.md` | `/create` | Files a work item from the conversation, after the developer confirms it. Never touches git. |
+| `fix-ci.md` | `/fix-ci [run]` | Gets a failing pipeline back to green in diagnose, fix, deliver cycles, capped at 3 deliveries. It pushes only when the request says so. |
+
+In Claude Code each runs through a hand-written wrapper in `commands/`. On other tools the orchestrator follows `workflows/<name>.md` by hand. Either way the rulebook still governs every dispatch: marching orders, the build loop, the rate-limit guard, test runs, review tiers and the board.
+
+## Where settings come from
+
+A workflow reads each setting in this order:
+
+1. The **Project settings** block of the target repo's rulebook (`AGENTS.md`, else `CLAUDE.md`): tracker helper, base branch, branch naming, PR title format, build and test commands, how to run the app, review rules.
+2. Git, for the base branch only.
+3. One question to the developer, asked once per run.
+
+A step that still lacks a setting stops and names it. To set up a repo, copy `templates/AGENTS.md` to its root and follow `docs/adopt-a-repo.md`.
+
+## The tracker helper
+
+Work items, PRs and CI go through one command, the repo's **tracker helper**: one verb per call, JSON on stdout, exit 1 with a named error line. `docs/tracker-contract.md` lists the verbs. `tools/tracker/ado.ps1` implements it for Azure DevOps, with organization, project and repository from `ORC_ADO_ORG`, `ORC_ADO_PROJECT` and `ORC_ADO_REPO` and no defaults. For GitHub, GitLab, Jira or another tracker, write a helper with the same verbs; only the verbs your workflows call are needed.
+
+With `Tracker helper: none`, tracker steps are skipped and the workflow says so. `/start` then takes the work from the conversation and `/draft-pr` writes the description to a file; `/create`, `/peer-review` and `/fix-ci` cannot run.
+
+## Lite mode
+
+`--lite`, or the line `Orc orchestration: lite` in the developer's rulebook, saves usage on a tight plan. `/start` then plans without subagents, builds on the Mid tier and runs one refuter after the last task; `/peer-review` runs L and XL as M. `--full` overrides it. A change in an extra-scrutiny area always runs full.
+
+## Files and metrics
+
+Generated files (ticket dumps, descriptions, comment bodies) go in the session's scratch folder, never the working tree. Run logs and metrics go in the target repo's `.orc/` folder. In Claude Code, workflows capture metrics with `metrics capture --workflow <name>` (see [[Review Panel]]); a failed capture never stops the run.
+
+## Not ported
+
+Release cutting, release notes, help-site updates, test-case management and screenshot capture stayed with the repo these workflows came from. Add them to a repo's own docs or skills if it needs them.
+
+Next: [[Sprint Mode]]

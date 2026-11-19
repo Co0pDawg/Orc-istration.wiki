@@ -10,8 +10,10 @@ Orc-istration is a method and toolkit for running a team of AI coding agents the
 - **The marching orders** are the ten-item brief every dispatch carries.
 - **The refuter** is the reviewer whose task is to prove a change wrong.
 - **The board** is a live status page with one card per task.
+- **The review panel** is the Full pre-PR review: read-only explorer agents run checklists over the diff.
+- **The setup checkout** is the Orc-istration clone on a machine: `~/.claude` itself, or a separate clone that installs into it.
 
-One tool-neutral rulebook (`AGENTS.md`) and five role files (`roles/*.md`) are turned into native agent files for seven tools by `tools/orc.mjs`.
+One tool-neutral rulebook (`AGENTS.md`) and eleven role files (`roles/*.md`: five core roles and six review-panel roles) are turned into native agent files for seven tools by `tools/orc.mjs`. Around the loop sit portable workflows (take a ticket, open a draft PR, fix CI), per-repo coding standards, and a timeboxed sprint mode.
 
 ## The loop at a glance
 
@@ -29,9 +31,11 @@ flowchart LR
 
 ## Start here
 
-- **Two minutes, want the idea:** [[How It Works]], then [[Review And Quality]].
+- **Two minutes, want the idea:** [[How It Works]], then [[Review And Quality]] and [[Review Panel]].
 - **Want to know what it costs and whether it pays off:** [[Cost Tracking]].
-- **Want to try it:** [[Install And Quick Start]], then [[Supported Tools]].
+- **Want to try it:** [[Install And Quick Start]], then [[Supported Tools]] and [[Repo Standards]].
+- **Want to use it on a team's tickets:** [[Workflows]].
+- **Building against a clock:** [[Sprint Mode]].
 - **Want to write briefs for agents:** [[Marching Orders]] and [[The Roster]].
 - **Want the reasoning behind the rules:** [[Design Decisions]] and [[Limits And Roadmap]].
 
@@ -40,19 +44,23 @@ flowchart LR
 | Page | What it covers |
 |---|---|
 | [[How It Works]] | The orchestrator's role, the tiers, the build loop, what "done" means |
-| [[The Roster]] | The five roles: what each does and must not do |
+| [[The Roster]] | The five core roles and the six review-panel roles: what each does and must not do |
 | [[Marching Orders]] | The ten-item brief, why each item exists, a worked example |
 | [[Review And Quality]] | Adversarial review, mutation checks, pre-PR review tiers |
+| [[Review Panel]] | The Full review: explorers, lanes, leads, run logs, calibration, metrics |
 | [[The Board]] | The live status board: what it shows, its backends and data model |
 | [[Supported Tools]] | The seven tools: generated files, model mapping, gaps, verification |
 | [[Install And Quick Start]] | Exact commands to build, check and install |
+| [[Repo Standards]] | `STANDARDS.md`: the cited archive, the setup, how builders and refuters use it |
+| [[Workflows]] | `/start`, `/grill`, `/draft-pr`, `/peer-review`, `/create`, `/fix-ci` and the tracker helper |
+| [[Sprint Mode]] | A timeboxed build: what it keeps and what it waives |
 | [[Cost Tracking]] | The cost log, value labels and the first review |
 | [[Design Decisions]] | Decisions, the alternatives, and why |
 | [[Limits And Roadmap]] | What is not verified and what is not done |
 
 ## Repositories
 
-- [Orc-istration](https://github.com/Co0pDawg/Orc-istration): the rulebook, roles, adapters and generator.
+- [Orc-istration](https://github.com/Co0pDawg/Orc-istration): the rulebook, roles, adapters, generator, review panel, workflows and standards archive.
 - [Orc-Dashboard](https://github.com/Co0pDawg/Orc-Dashboard): the board page (named Orc-istrator) and its local backend.
 
 Next: [[How It Works]]

@@ -53,6 +53,8 @@ Agents write only their own card: progress lines, note and the one stage their b
 
 The authority is the ["Writing protocol" section of the Orc-Dashboard README](https://github.com/Co0pDawg/Orc-Dashboard#writing-protocol-the-orchestrator-and-its-agents). This table is a summary.
 
+In Claude Code, the `board` skill walks these writes for either backend: the times from the clock, the pinned versions, and the refuter's stage written by the orchestrator, since a refuter's tools cannot reach the board. It exists where `~/.claude/skills` has it.
+
 ## Running it locally
 
 ```

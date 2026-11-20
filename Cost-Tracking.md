@@ -4,7 +4,9 @@ Every orchestrated task writes one cost record: what each dispatch cost and whet
 
 `~/.claude/orchestration/log/<date>-<project>-<slug>.md`, outside every project repo, because the roster applies to all of them. The records are local data: not tracked, and not written by `install`. The format is in `orchestration/README.md`. The rulebook also names a `log/TEMPLATE.md` beside the records; it is local too, not in the repo, so a new machine writes its own from that format.
 
-`node tools/orc.mjs costlog --session <id>` drafts a record from the board: one row per dispatch event, with card tokens in their own table. It reads a local board (`--board <http://localhost:port> --board-repo <dir>`) or a board export file (`--board-export <file>`). Model, value, orchestrator context, loop signal and spec misses are left as `TODO` for the orchestrator.
+`node tools/orc.mjs costlog --session <id>` drafts a record from the board: one row per dispatch event, with card tokens in their own table. It reads a local board (`--board <http://localhost:port> --board-repo <dir>`) or a board export file (`--board-export <file>`). Model, value, orchestrator context, loop signal and spec misses are left as `TODO` for the orchestrator. With the artifact board, export the session doc and its cards to a file as `{"sessions": {...}, "cards": {...}}`, keyed by bare ids, and pass it as `--board-export`.
+
+In Claude Code, the `wrap-up` skill runs the whole finish of a task: the full test projects once, the diff read, the pre-PR review tier, the docs check, this draft, the handoff note and the board marked Done.
 
 ## Record format
 

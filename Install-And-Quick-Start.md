@@ -71,7 +71,7 @@ node tools/orc.mjs sync
 npm test
 ```
 
-`sync` regenerates `CLAUDE.md`, `agents/*.md` and the review panel's three `commands/*.md`. `node tools/orc.mjs hooks --home <your home>` shows the hook entries it would merge into `settings.json` (add `--apply`; `--node` for the board reminder and the git guard without PowerShell). `hooks` prints `WARN hook script not found` for each script it wires that is not on disk, so run `install --tool claude-code --apply` first or copy the script by hand. `hooks --apply` merges only the `hooks` block: copy the `permissions` block by hand (see [[The Git Guard]]). From a development clone, `install` writes only generated files: copy the skills in `skills/` (`repo-standards`, `sprint`) into `~/.claude/skills`, and the six hand-written workflow commands in `commands/` into `~/.claude/commands`, by hand.
+`sync` regenerates `CLAUDE.md`, `agents/*.md` and the review panel's three `commands/*.md`. `node tools/orc.mjs hooks --home <your home>` shows the hook entries it would merge into `settings.json` (add `--apply`; `--node` for the board reminder and the git guard without PowerShell). `hooks` prints `WARN hook script not found` for each script it wires that is not on disk, so run `install --tool claude-code --apply` first or copy the script by hand. `hooks --apply` merges only the `hooks` block: copy the `permissions` block by hand (see [[The Git Guard]]). From a development clone, `install` writes only generated files: copy the skills in `skills/` (`repo-standards`, `sprint`, `board`, `brief`, `wrap-up`) into `~/.claude/skills`, and the six hand-written workflow commands in `commands/` into `~/.claude/commands`, by hand.
 
 ## Start the local board
 

@@ -6,7 +6,7 @@ The generator and installer is one Node script, `tools/orc.mjs`, with no depende
 - A clone of [Orc-istration](https://github.com/Co0pDawg/Orc-istration).
 - For a board: a clone of [Orc-Dashboard](https://github.com/Co0pDawg/Orc-Dashboard).
 
-Run every command from the root of the Orc-istration clone. `node tools/orc.mjs help` lists the seventeen commands (`build`, `check`, `sync`, `golden`, `install`, `uninstall`, `status`, `models`, `brief`, `review-tier`, `costlog`, `calibration`, `metrics`, `dispatch`, `hooks`, `standards`, `help`), and `help <command>` lists its options. The full reference is `docs/cli.md`.
+Run every command from the root of the Orc-istration clone. `node tools/orc.mjs help` lists the eighteen commands (`build`, `check`, `sync`, `golden`, `install`, `uninstall`, `status`, `models`, `brief`, `review-tier`, `costlog`, `calibration`, `corpus`, `metrics`, `dispatch`, `hooks`, `standards`, `help`), and `help <command>` lists its options. The full reference is `docs/cli.md`.
 
 ## Build and check
 
@@ -43,6 +43,8 @@ node tools/orc.mjs install --tool antigravity --apply --board http://localhost:8
 
 `status --tool <id>` compares an installed copy with what would be generated now, without writing. `uninstall --tool <id>` deletes exactly the files the manifest records that still match their hash; it is a dry run without `--apply`.
 
+For `--tool claude-code`, `install` also copies the scripts the example hooks run (`guard.ps1`, `guard.mjs`, `board-reminder.ps1` and `board-reminder.mjs`) into `<home>/.claude/tools/`. They are recorded in the manifest and `status` compares them like the generated files. A differing copy there that you made by hand before is kept and reported as `kept (hand-copied hook script ...)`; `--force` replaces it, with a backup. `uninstall` deletes the scripts but leaves their entries in `settings.json`: remove those hook entries by hand, or every Bash and PowerShell call reports a failing hook.
+
 ## Models
 
 Copy the tier mapping you want to change from `models.json` into `models.local.json` (untracked) and edit it. Cursor and GitHub Copilot need real model ids there.
@@ -69,7 +71,7 @@ node tools/orc.mjs sync
 npm test
 ```
 
-`sync` regenerates `CLAUDE.md`, `agents/*.md` and the review panel's three `commands/*.md`. `node tools/orc.mjs hooks --home <your home>` shows the hook entries it would merge into `settings.json` (add `--apply`; `--node` for the board reminder without PowerShell). From a development clone, `install` writes only generated files: copy the skills in `skills/` (`repo-standards`, `sprint`) into `~/.claude/skills`, and the six hand-written workflow commands in `commands/` into `~/.claude/commands`, by hand.
+`sync` regenerates `CLAUDE.md`, `agents/*.md` and the review panel's three `commands/*.md`. `node tools/orc.mjs hooks --home <your home>` shows the hook entries it would merge into `settings.json` (add `--apply`; `--node` for the board reminder and the git guard without PowerShell). `hooks` prints `WARN hook script not found` for each script it wires that is not on disk, so run `install --tool claude-code --apply` first or copy the script by hand. `hooks --apply` merges only the `hooks` block: copy the `permissions` block by hand (see [[The Git Guard]]). From a development clone, `install` writes only generated files: copy the skills in `skills/` (`repo-standards`, `sprint`) into `~/.claude/skills`, and the six hand-written workflow commands in `commands/` into `~/.claude/commands`, by hand.
 
 ## Start the local board
 
@@ -85,4 +87,4 @@ Open http://localhost:8377/. `--port N` or `ORC_BOARD_PORT` changes the port; `O
 
 Set up the project's coding standards before its first build (see [[Repo Standards]]). To use the workflows on its tickets, start its rulebook from `templates/AGENTS.md` (see [[Workflows]]).
 
-Next: [[Repo Standards]]
+Next: [[The Git Guard]]

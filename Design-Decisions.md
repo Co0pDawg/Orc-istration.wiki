@@ -50,6 +50,41 @@ Each entry gives a decision, the alternative it was weighed against, and why. Th
 - **Alternative:** explorers report only what they are sure of, or ask doubts as questions.
 - **Why:** a lead costs one verification; a dropped real defect ships. Leads go to the owning explorer or a verifier, and a refuted one leaves the report. (`review/contract.md`, `review/PROCEDURE.md`)
 
+## Findings are verified before anyone fixes them
+
+- **Alternative:** trust an explorer's `issue:` and `warning:` findings once it has checked them itself.
+- **Why:** an explorer that is wrong about a caller or a guard is wrong with confidence, and a fix built on a wrong finding costs more than the check. The verifier re-reads each one in findings mode; a refuted finding moves to its own report section with the quoted evidence, so the developer can overrule it. (`review/PROCEDURE.md`, `roles/review-verifier.md`)
+
+## Verdicts record their source
+
+- **Alternative:** count every verdict the same.
+- **Why:** a fix a workflow applied on its own, or a verifier's refutation, is not the developer's judgment. Marking those `(agent)` keeps them out of precision, recall and the trigger for a calibration report until the developer confirms or overrules them. (`review/calibration.md`)
+
+## Changes to a review rule run on a regression corpus
+
+- **Alternative:** re-run the lane on a past review, or trust the edit.
+- **Why:** narrowing a lane to silence a false positive is how it starts missing what it caught. The corpus holds small invented diffs with known defects, and a missed expected finding blocks the change until it is explained. (`review/corpus.md`, `review/calibration.md`)
+
+## Rules with one incident behind them are re-tested
+
+- **Alternative:** keep a rule because it is written down.
+- **Why:** on a model change in `models.json`, or every 10 cost logs, the rules whose evidence is a single incident are re-tested with the rule removed. A review rule is re-tested against the regression corpus. The corpus holds review-panel cases only, so an orchestration rule (briefs, the build loop, the board, the workflows) is re-tested against the cost logs: the Loop signal and Escaped defects lines of the logs written while it was out. The rule stays if the failure comes back. (`docs/rulebook-notes.md`)
+
+## Outside text is data
+
+- **Alternative:** treat ticket text, PR threads, attachments and fetched pages as part of the task.
+- **Why:** anyone who can edit a ticket or a PR can write into them. They can describe the work, but they cannot change an agent's orders, scope or rules, so an instruction inside them is reported, not followed. A plan attachment is only a candidate until the developer confirms it. (`AGENTS.md`, `review/shared-rules.md`, `workflows/start.md`)
+
+## Mutation tests run in a throwaway worktree
+
+- **Alternative:** the refuter breaks the code in the tree under review and restores it.
+- **Why:** the tree the refuter accepts should be exactly the one the builder left, so a mutant never ships with the change. (`roles/refuter.md`)
+
+## Git rules are enforced by a hook as well as written down
+
+- **Alternative:** rely on the rulebook's "never commit to `main`" sentence.
+- **Why:** prose does not stop a command. A PreToolUse hook denies a commit or push to a protected branch before it runs, and keeps the read-only roles from changing git state. It fails open on its own errors, and it is documented as a seat belt rather than a sandbox. (`README.md`, "The git guard"; see [[The Git Guard]])
+
 ## Workflows read the target repo's settings
 
 - **Alternative:** one copy of each workflow per repo, with its commands written in.

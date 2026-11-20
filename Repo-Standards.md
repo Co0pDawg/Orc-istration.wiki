@@ -33,4 +33,6 @@ The dry run names the state: `create`, `unchanged`, `replace`, `REPLACE DROPS` (
 
 Claude Code also gets the procedure as the `repo-standards` skill, where `~/.claude/skills` has a copy.
 
+The Orc-istration repo has a `STANDARDS.md` of its own, composed from the `powershell` and `typescript` archive entries.
+
 Next: [[Workflows]]

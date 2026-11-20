@@ -9,6 +9,7 @@
 - [[The Board]]
 - [[Supported Tools]]
 - [[Install And Quick Start]]
+- [[The Git Guard]]
 - [[Repo Standards]]
 - [[Workflows]]
 - [[Sprint Mode]]

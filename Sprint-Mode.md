@@ -28,7 +28,7 @@ A slice that misses its mark loses scope; the mark does not move. Every status l
 
 ## Waived for the sprint
 
-The board, the standards setup, scouts and researchers, marching-orders items 6 to 10, the Light/Full pre-PR review (run `/pre-pr-review` after the clock if the work will ship), the second rework round, the separate live-app builder, the cost log, the durable-rules question and the handoff doc.
+The board, the standards setup, scouts and researchers, marching-orders items 6 to 11, the Light/Full pre-PR review (run `/pre-pr-review` after the clock if the work will ship), the second rework round, the separate live-app builder, the cost log, the durable-rules question and the handoff doc.
 
 ## Never waived
 

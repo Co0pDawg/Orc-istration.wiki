@@ -24,7 +24,9 @@ One row per dispatch, in order. A continued agent gets its own row with its toke
 | Result | ACCEPT, REWORK, DONE, rows located |
 | Value | `earned`, `marginal` or `waste`, with the reason |
 
-Below the table: **Totals** (tokens, wall clock, and the orchestrator's own context size at start and end), **Loop signal** (what the builder and refuter loop caught, and which pre-PR review tier was used), and **Spec misses** (anything the marching orders got wrong that cost a dispatch).
+Below the table: **Totals** (tokens, wall clock, and the orchestrator's own context size at start and end), **Loop signal** (what the builder and refuter loop caught, including SPEC VS INTENT entries and REWORK rounds, and which pre-PR review tier was used), and **Spec misses** (anything the marching orders got wrong that cost a dispatch).
+
+The Loop signal carries an **Escaped defects** line: one line per defect found after the loop accepted, giving what it was, who caught it (review panel, teammate, live run or owner) and why the loop missed it, or `none`. It is the evidence the tier rules are tuned on, and it is the recall side of the loop: the refuter's must-fixes show what it caught, and this line shows what it did not. `costlog` drafts it as a `TODO` for the orchestrator.
 
 ## The value labels
 
@@ -62,6 +64,6 @@ The orchestrator should stay under 20% of a task's total tokens. The second revi
 
 `orchestration/README.md` lists ten yes-or-no or numeric questions for each review, among them whether the rate-limit guard held, whether scouts are worth keeping, refuter precision, and where builder tokens went. Each answer is written as a dated section, with a note of which questions led to a change.
 
-The review panel keeps its own numbers: run logs, per-lane precision and per-run metrics (see [[Review Panel]]).
+The review panel keeps its own numbers: run logs, per-lane precision and recall, and per-run metrics (see [[Review Panel]]). Question 3 of the review questions counts the Escaped defects lines and asks, for each, whether the marching orders carried the data precondition and the intent: if they did, the refuter missed it; if not, the spec did.
 
 Next: [[Design Decisions]]

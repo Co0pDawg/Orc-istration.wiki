@@ -7,7 +7,7 @@ Orc-istration is a method and toolkit for running a team of AI coding agents the
 - **The orchestrator** is the main chat session. It writes specs, dispatches agents, reads their reports and makes the judgment calls. It does not do bulk reading or bulk editing itself.
 - **A subagent** is a separate agent the orchestrator starts with a written brief. It works in its own context and returns a short report.
 - **A tier** (Low, Mid, High) says how capable, and how costly, a subagent's model is. Each tool maps tiers to its own models.
-- **The marching orders** are the ten-item brief every dispatch carries.
+- **The marching orders** are the eleven-item brief every dispatch carries.
 - **The refuter** is the reviewer whose task is to prove a change wrong.
 - **The board** is a live status page with one card per task.
 - **The review panel** is the Full pre-PR review: read-only explorer agents run checklists over the diff.
@@ -34,6 +34,7 @@ flowchart LR
 - **Two minutes, want the idea:** [[How It Works]], then [[Review And Quality]] and [[Review Panel]].
 - **Want to know what it costs and whether it pays off:** [[Cost Tracking]].
 - **Want to try it:** [[Install And Quick Start]], then [[Supported Tools]] and [[Repo Standards]].
+- **Want to know what stops an agent committing to `main`:** [[The Git Guard]].
 - **Want to use it on a team's tickets:** [[Workflows]].
 - **Building against a clock:** [[Sprint Mode]].
 - **Want to write briefs for agents:** [[Marching Orders]] and [[The Roster]].
@@ -45,12 +46,13 @@ flowchart LR
 |---|---|
 | [[How It Works]] | The orchestrator's role, the tiers, the build loop, what "done" means |
 | [[The Roster]] | The five core roles and the six review-panel roles: what each does and must not do |
-| [[Marching Orders]] | The ten-item brief, why each item exists, a worked example |
+| [[Marching Orders]] | The eleven-item brief, why each item exists, the untrusted-content rule, a worked example |
 | [[Review And Quality]] | Adversarial review, mutation checks, pre-PR review tiers |
-| [[Review Panel]] | The Full review: explorers, lanes, leads, run logs, calibration, metrics |
+| [[Review Panel]] | The Full review: explorers, lanes, leads, finding verification, run logs, calibration, the regression corpus, metrics |
 | [[The Board]] | The live status board: what it shows, its backends and data model |
 | [[Supported Tools]] | The seven tools: generated files, model mapping, gaps, verification |
-| [[Install And Quick Start]] | Exact commands to build, check and install |
+| [[Install And Quick Start]] | Exact commands to build, check and install, and the hook scripts |
+| [[The Git Guard]] | The hook that denies or asks on risky git commands: what it reads, what it misses |
 | [[Repo Standards]] | `STANDARDS.md`: the cited archive, the setup, how builders and refuters use it |
 | [[Workflows]] | `/start`, `/grill`, `/draft-pr`, `/peer-review`, `/create`, `/fix-ci` and the tracker helper |
 | [[Sprint Mode]] | A timeboxed build: what it keeps and what it waives |

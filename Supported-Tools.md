@@ -28,11 +28,13 @@ From `models.json`; `models.local.json` overrides per machine.
 | GitHub Copilot CLI | none set | none set | none set |
 | OpenCode | one documented id for all three tiers | | |
 
+In the shipped `models.json`, some tools collapse tiers to one model. Antigravity and Gemini CLI share one model between Low and Mid, so a per-dispatch tier override between them changes nothing (outside a headless run on Antigravity). Cursor, GitHub Copilot CLI and OpenCode give all three tiers the same model (`inherit`, no model set, or the one documented id), so an override changes nothing until `models.local.json` sets real ids. Each adapter lists this in its gaps.
+
 Antigravity headless runs (`agy -p`) take a separate `headless` slug per tier; refresh them for your account with the `agy models` helper on [[Install And Quick Start]].
 
 ## Gaps and workarounds
 
-**Claude Code.** A role with every capability gets no tool allowlist, so it keeps MCP tools such as the board writer; only those roles can write the artifact board. For the read-only refuter, read-only rests on its role body. Hooks, the worklog, sound alerts, the review-panel and workflow slash commands, skills and review metrics work here only.
+**Claude Code.** A role with every capability gets no tool allowlist, so it keeps MCP tools such as the board writer; only those roles can write the artifact board. For the read-only refuter, read-only rests on its role body. Hooks (the board reminder and the [[The Git Guard]]), the worklog, sound alerts, the review-panel and workflow slash commands, skills and review metrics work here only. `install` also copies the hook scripts into `<home>/.claude/tools/`.
 
 **Antigravity CLI.** Per-agent model is only `inherit`, `flash` or `pro`, so Low and Mid share `flash`. No per-agent effort (headless runs take `--effort`). No subagent-stop hook, so the board update after a report is a build-loop step. Read-only is enforced by the tool allowlist, but the shell tool can still change files, so the role body forbids edits. The rulebook must stay under a 24,000-byte cap.
 

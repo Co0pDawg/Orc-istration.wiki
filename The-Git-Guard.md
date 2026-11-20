@@ -52,6 +52,6 @@ For the commit cases above, the push rule is the backstop: such a commit still c
 
 ## Secret files
 
-`settings.example.json` also carries a `permissions.deny` block: `Read(.env)`, `Read(.env.*)`, `Read(**/.credentials.json)` and `Read(~/.claude/.credentials.json)`. Claude Code applies them to its file tools and to shell commands that name the file (`cat .env`, a redirect). It does not apply them to a command that reads without naming the file (`grep -r key .`) or to a script that opens the file itself. `hooks --apply` merges only the `hooks` block, so copy `permissions` by hand if you want it.
+`settings.example.json` also carries a `permissions.deny` block: `Read(.env)`, `Read(.env.*)`, `Read(**/.credentials.json)` and `Read(~/.claude/.credentials.json)`. Claude Code applies them to its file tools. Whether they also stop a shell command that names the file (`cat .env`) or a nested `.env` has not been checked in a live session yet, so do not rely on it. They do not cover a command that reads without naming the file (`grep -r key .`) or a script that opens the file itself. `hooks --apply` merges only the `hooks` block, so copy `permissions` by hand if you want it.
 
 Next: [[Repo Standards]]

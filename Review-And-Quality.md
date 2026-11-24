@@ -19,7 +19,7 @@ REWORK needs a named failure scenario (input or state, then the wrong result), a
 ## Two real catches
 
 - **Claude Code, this repo's installer (2026-11-15, commit `3799303`).** The spec said `--home` overrides the home folder. The builder's 25 tests were green and an earlier High-tier refuter had passed over it, but a Mid-tier refuter ran the installer against an isolated home and returned "REWORK: `--home=<dir>` ignored". The parser read the `=` form as an unknown flag, so the install fell back to the real home. The fix parses `--key=value` and makes unknown options an error, with tests for both, and the record notes the spec miss: never fall back to the real home when a home option was attempted.
-- **Codex CLI, a practice build.** The first implementation passed all three tests; the refuter, in its own session, reproduced a lost update when two `add` processes overlapped. The rework serialized the write and added a concurrent-write test (see [[Supported Tools]]).
+- **Codex CLI, practice builds.** The first implementation passed all three tests; the refuter, in its own session, reproduced a lost update when two `add` processes overlapped, and the rework serialized the write with a concurrent-write test. In a later run with the roles dispatched by name, a refuter returned REWORK on a green suite for a rounding error (an average of 1.75 shown as 1.7) (see [[Supported Tools]]).
 
 Across the cost records from 2026-11-15 to 2026-11-23, 19 of 20 tasks that used a refuter had at least one REWORK, and the review panel still found issues after the refuter rounds in at least 7 (see [[Cost Tracking]]).
 

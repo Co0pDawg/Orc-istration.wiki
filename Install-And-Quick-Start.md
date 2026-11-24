@@ -36,6 +36,7 @@ node tools/orc.mjs install --tool antigravity --apply --board http://localhost:8
 - On Codex CLI, named-role dispatch needs the multi-agent features the [[Supported Tools]] page names; where it is unavailable, run each role in its own session (the fallback on the same page).
 - `--apply` copies each replaced file to `<file>.orc-backup-<stamp>` first, and records every file it wrote, with its hash, in a manifest in the tool folder.
 - A file edited by hand since install, or one the installer did not generate, is refused. `--force` replaces it, with a backup.
+- A file already in place and identical to the generated one, but in no manifest (an agent file or hook script you copied by hand), stays yours: the install says `already there and in no orc manifest`, does not record it, and `uninstall` leaves it. An install that stops part way still writes the manifest of what it wrote, so `uninstall --apply` undoes it.
 - `--board` and `--board-repo` go together for a local board. An artifact address is for Claude Code only and needs no `--board-repo`. Without a board, `install` warns.
 - `--profile <name>` appends `profiles/<name>.md`. The `--profile` and `--board` values are recorded and reused on the next `install` or `status`; `--no-profile` and `--no-board` clear them.
 - `--home <dir>` installs into another folder, for example a test home.

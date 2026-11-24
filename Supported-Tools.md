@@ -58,6 +58,10 @@ Antigravity headless runs (`agy -p`) take a separate `headless` slug per tier; r
 
 **All tools but Claude Code** use the local board backend only, follow `review/PROCEDURE.md` and `workflows/*.md` by hand (no slash commands), and write no review metrics. `node tools/orc.mjs dispatch` runs a role headlessly on Antigravity and Claude Code only; the other five have no documented headless recipe.
 
+## The sprint kit (Claude Code only)
+
+For a timed build on a machine you do not own, `install --tool claude-code --sprint-kit [--stack dotnet|node|python] --home <home>` (a dry run; add `--apply`) installs a sprint kit: the roster agents, the generated rulebook, the `sprint` skill, the Node git guard hook and a permission preset for the stack's build, test, run and package-restore commands. It leaves out the board, the cost log, the worklog and peon hooks, plugins, the status line, and model and effort settings, and `uninstall` restores everything it replaced. The kit is Claude Code only: it writes Claude Code's `settings.json`, and no other adapter takes `--sprint-kit`. The step-by-step guide is [`docs/interview-machine.md`](https://github.com/Co0pDawg/Orc-istration/blob/main/docs/interview-machine.md); see also [[Sprint Mode]].
+
 ## Shared `~/.gemini`
 
 Antigravity and Gemini CLI both use `~/.gemini`. Installing both leaves two rulebooks there, which Antigravity may both load. `install` warns and names the file to remove.

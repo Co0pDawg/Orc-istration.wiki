@@ -59,7 +59,7 @@ Antigravity models depend on the account. Print a fragment from the account's mo
 agy models | node tools/orc.mjs models --tool antigravity --from-stdin
 ```
 
-Save the printed fragment as `models.local.json`.
+Save the printed fragment as `models.local.json`. The helper picks the Flash slugs only; to run a tier on another model that `agy models` lists, write that slug into the `headless` block by hand (for example `"high": "gemini-4-neon-high"`).
 
 ## Claude Code
 

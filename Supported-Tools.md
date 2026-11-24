@@ -7,7 +7,7 @@ Each adapter also lists its gaps. `node tools/orc.mjs build` prints them and app
 | Tool | Rulebook | Agents | Verified |
 |---|---|---|---|
 | Claude Code | `~/.claude/CLAUDE.md` + `AGENTS.md`, plus the review panel's `commands/*.md` | `~/.claude/agents/` | Live: developed here; sessions run on the generated files, installed from a development clone, since 2026-11-18 |
-| Antigravity CLI | `~/.gemini/AGENTS.md` | `~/.gemini/config/agents/` | One headless live run of the generated scout, 2026-11-15 |
+| Antigravity CLI | `~/.gemini/AGENTS.md` | `~/.gemini/config/agents/` | One headless live run of the generated builder on a throwaway project (agy 1.5.16), 2026-11-24 |
 | Gemini CLI | `~/.gemini/GEMINI.md` | `~/.gemini/agents/` | Tests only |
 | Codex CLI | `~/.codex/AGENTS.md` | `~/.codex/agents/*.toml` | Golden-file tests; live practice builds through builder, refuter, rework and accept, in separate sessions and with named-role dispatch; workspace-write with MXC on native Windows |
 | Cursor | none global: `dist/cursor/project/AGENTS.md` into a project | `~/.cursor/agents/` | Tests only |
@@ -30,7 +30,7 @@ From `models.json`; `models.local.json` overrides per machine.
 
 In the shipped `models.json`, some tools collapse tiers to one model. Antigravity and Gemini CLI share one model between Low and Mid, so a per-dispatch tier override between them changes nothing (outside a headless run on Antigravity). Cursor, GitHub Copilot CLI and OpenCode give all three tiers the same model (`inherit`, no model set, or the one documented id), so an override changes nothing until `models.local.json` sets real ids. Each adapter lists this in its gaps.
 
-Antigravity headless runs (`agy -p`) take a separate `headless` slug per tier; refresh them for your account with the `agy models` helper on [[Install And Quick Start]].
+Antigravity headless runs (`agy -p`) take a separate `headless` slug per tier; refresh them for your account with the `agy models` helper on [[Install And Quick Start]]. Every role is generated as a main agent as well as a subagent, because `agy --agent <name>` selects only main agents.
 
 ## Gaps and workarounds
 

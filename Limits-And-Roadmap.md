@@ -3,7 +3,7 @@ This page lists what has not been verified and what is not built yet. It makes n
 ## Verification limits
 
 - **Claude Code** is the tool the method was developed on, and the only one the whole loop runs on day to day. Since 2026-11-18 its sessions run on the files generated from the tool-neutral rulebook, installed from a development clone.
-- **Antigravity CLI** has been run live once: a headless run on 2026-11-15 loaded the generated scout agent and returned a correct answer. The builder, refuter and full loop have not been run there.
+- **Antigravity CLI** has been run live once: a headless run of the generated builder on 2026-11-24 (agy 1.5.16) fixed a small function against failing tests and returned its report. An earlier scout run (2026-11-15) does not count: the roles were then generated with `mainAgent: false`, which `agy --agent` cannot select, and agy at that version ran the default agent without saying so. The refuter and the full loop have not been run there.
 - **Codex CLI** has run the build loop live on practice builds: builder, refuter, rework and accept, both with each role in its own session and with the generated roles dispatched by name (standalone Codex CLI 0.172.0), and workspace-write on native Windows with MXC (see [[Supported Tools]]). The bundled and legacy sandbox configurations tested on that host failed at shell startup, and the board was not used.
 - **Gemini CLI, Cursor, GitHub Copilot CLI and OpenCode** are verified by golden-file tests against their documented formats only. None has been run live.
 - **Model ids** for Cursor and GitHub Copilot are not verified. Until they are set in `models.local.json`, Cursor agents use `inherit` and Copilot agents use the tool's default model.

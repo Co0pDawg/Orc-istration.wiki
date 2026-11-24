@@ -47,6 +47,18 @@ From 13 records (`orchestration/README.md`):
 - Scouts were half marginal: overlapping briefs, and design questions sent to a locator.
 - All 4 wastes were rate-limit failures or a dispatch started in the wrong folder.
 
+## How often the refuter catches something
+
+A tally of the records from 2026-11-15 to 2026-11-23: 20 tasks that used a refuter, in this repo, its board and private projects.
+
+- 19 of the 20 tasks had at least one REWORK. Of 61 recorded refuter verdicts, 42 were REWORK and 19 ACCEPT.
+- The records name 72 defects behind those REWORKs: 32 logic or behaviour bugs, 17 missing or weak tests (mostly mutants no test killed), 8 doc inaccuracies, 2 spec defects, 2 other and 11 of unrecorded kind.
+- One must-fix was rejected as wrong; 12 records say none were.
+- Refuters took about 21% of subagent tokens (3.5M of 16.8M, over the 18 records that separate them).
+- In at least 7 tasks the pre-PR review still found real issues after the refuter rounds, and CI, a live install or the owner caught a few more.
+
+Limits: only 4 records state outright that the builder's tests were green when the refuter found its defect; the Escaped defects line exists only since 2026-11-19, so escapes are a lower bound; the value labels reward a catch by definition, so "earned" is not independent evidence; and no task has yet been run twice, with and without the refuter. The per-record table stays local because most records name private projects.
+
 ## What changed because of it
 
 | Finding | Change |

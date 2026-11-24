@@ -33,6 +33,7 @@ node tools/orc.mjs install --tool antigravity --apply --board http://localhost:8
 ```
 
 - Tool ids: `claude-code`, `antigravity`, `gemini-cli`, `codex`, `cursor`, `copilot`, `opencode`.
+- On Codex CLI, if dispatching an agent by name does not work, run each role in its own session (see the Codex fallback on [[Supported Tools]]).
 - `--apply` copies each replaced file to `<file>.orc-backup-<stamp>` first, and records every file it wrote, with its hash, in a manifest in the tool folder.
 - A file edited by hand since install, or one the installer did not generate, is refused. `--force` replaces it, with a backup.
 - `--board` and `--board-repo` go together for a local board. An artifact address is for Claude Code only and needs no `--board-repo`. Without a board, `install` warns.

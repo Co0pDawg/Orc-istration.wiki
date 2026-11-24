@@ -16,6 +16,13 @@ A builder does not review its own work. The refuter gets the spec, the diff and 
 
 REWORK needs a named failure scenario (input or state, then the wrong result), an unmet spec line or a SPEC VS INTENT entry. Doubt without one goes under should-fix as a question, because a must-fix the builder cannot reproduce costs a round and fixes nothing. It never edits the reviewed tree. When the must-fixes are only tests plus one small guard, the orchestrator may accept inline after rerunning the tests and the surviving mutants (see [[How It Works]]).
 
+## Two real catches
+
+- **Claude Code, this repo's installer (2026-11-15, commit `3799303`).** The spec said `--home` overrides the home folder. The builder's 25 tests were green and an earlier High-tier refuter had passed over it, but a Mid-tier refuter ran the installer against an isolated home and returned "REWORK: `--home=<dir>` ignored". The parser read the `=` form as an unknown flag, so the install fell back to the real home. The fix parses `--key=value` and makes unknown options an error, with tests for both, and the record notes the spec miss: never fall back to the real home when a home option was attempted.
+- **Codex CLI, a practice build.** The first implementation passed all three tests; the refuter, in its own session, reproduced a lost update when two `add` processes overlapped. The rework serialized the write and added a concurrent-write test (see [[Supported Tools]]).
+
+Across the cost records from 2026-11-15 to 2026-11-23, 19 of 20 tasks that used a refuter had at least one REWORK, and the review panel still found issues after the refuter rounds in at least 7 (see [[Cost Tracking]]).
+
 ## Mutation checks, for a newcomer
 
 A test that cannot fail proves nothing. A mutation check makes sure a test can fail:

@@ -59,7 +59,7 @@ Antigravity models depend on the account. Print a fragment from the account's mo
 agy models | node tools/orc.mjs models --tool antigravity --from-stdin
 ```
 
-Save the printed fragment as `models.local.json`. Without `--family` the helper picks the Flash slugs. To run the tiers on another family that `agy models` lists, add `--family <name>` (for example `--family neon` gives `gemini-4-neon-low`, `-medium` and `-high`); a family with a tier missing exits 1 and names it.
+Save the printed fragment as `models.local.json`. Without `--family` the helper picks the Flash slugs. To run the tiers on another family that `agy models` lists, add `--family <name>` (for example `--family neon` gives `gemini-4-neon-low`, `-medium` and `-high`); a family with a tier missing exits 1 and names it, and a family listed in more than one generation must be named with its version (for example `--family 4-neon`).
 
 ## Claude Code
 

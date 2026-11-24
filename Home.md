@@ -13,7 +13,7 @@ Orc-istration is a method and toolkit for running a team of AI coding agents the
 - **The review panel** is the Full pre-PR review: read-only explorer agents run checklists over the diff.
 - **The setup checkout** is the Orc-istration clone on a machine: `~/.claude` itself, or a separate clone that installs into it.
 
-One tool-neutral rulebook (`AGENTS.md`) and eleven role files (`roles/*.md`: five core roles and six review-panel roles) are turned into native agent files for seven tools by `tools/orc.mjs`. Around the loop sit portable workflows (take a ticket, open a draft PR, fix CI), per-repo coding standards, and a timeboxed sprint mode.
+One tool-neutral rulebook (`AGENTS.md`) and eleven role files (`roles/*.md`: five core roles and six review-panel roles) are turned into native agent files for seven tools by `tools/orc.mjs`. Around the loop sit portable workflows (take a ticket, open a draft PR, fix CI), per-repo coding standards, and a timeboxed sprint mode with a one-command kit for a borrowed machine. It is MIT-licensed.
 
 ## The loop at a glance
 
@@ -51,12 +51,12 @@ flowchart LR
 | [[Review Panel]] | The Full review: explorers, lanes, leads, finding verification, run logs, calibration, the regression corpus, metrics |
 | [[The Board]] | The live status board: what it shows, its backends and data model |
 | [[Supported Tools]] | The seven tools: generated files, model mapping, gaps, verification |
-| [[Install And Quick Start]] | Exact commands to build, check and install, and the hook scripts |
+| [[Install And Quick Start]] | Exact commands to build, check and install, the hook scripts, the sprint kit and fewer permission prompts |
 | [[The Git Guard]] | The hook that denies or asks on risky git commands: what it reads, what it misses |
 | [[Repo Standards]] | `STANDARDS.md`: the cited archive, the setup, how builders and refuters use it |
 | [[Workflows]] | `/start`, `/grill`, `/draft-pr`, `/peer-review`, `/create`, `/fix-ci` and the tracker helper |
-| [[Sprint Mode]] | A timeboxed build: what it keeps and what it waives |
-| [[Cost Tracking]] | The cost log, value labels and the first review |
+| [[Sprint Mode]] | A timeboxed build: requirements, slices, the polish ladder, the story page, what it waives, and the sprint kit |
+| [[Cost Tracking]] | The cost log, value labels, the first review and the anomaly log |
 | [[Design Decisions]] | Decisions, the alternatives, and why |
 | [[Limits And Roadmap]] | What is not verified and what is not done |
 

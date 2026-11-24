@@ -16,7 +16,7 @@ node tools/orc.mjs check
 npm test
 ```
 
-`build` writes `dist/<tool>/...` (untracked) and prints each file's size and the tool's gaps. `check` regenerates every tool's files, compares the checked-in ones, validates `models.json` and the standards archive, and fails if a rulebook is over its tool's size cap. `npm test` runs every test file in `tests/`: goldens, install, tooling, standards and review-panel tools.
+`build` writes `dist/<tool>/...` (untracked) and prints each file's size and the tool's gaps. `check` regenerates every tool's files, compares the checked-in ones, validates `models.json` and the standards archive, and fails if a rulebook is over its tool's size cap. `npm test` runs every test file in `tests/`: goldens, install, tooling, standards and review-panel tools, and the sprint tests (theme tokens and contrast, the theme picker, `make-story.mjs` and the story page).
 
 ## Install for a tool
 
@@ -45,6 +45,8 @@ node tools/orc.mjs install --tool antigravity --apply --board http://localhost:8
 
 For `--tool claude-code`, `install` also copies the scripts the example hooks run (`guard.ps1`, `guard.mjs`, `board-reminder.ps1` and `board-reminder.mjs`) into `<home>/.claude/tools/`. They are recorded in the manifest and `status` compares them like the generated files. A differing copy there that you made by hand before is kept and reported as `kept (hand-copied hook script ...)`; `--force` replaces it, with a backup. `uninstall` deletes the scripts but leaves their entries in `settings.json`: remove those hook entries by hand, or every Bash and PowerShell call reports a failing hook.
 
+**The sprint kit.** On a borrowed machine for a timed build, install the sprint kit instead: `install --tool claude-code --sprint-kit [--stack dotnet|node|python] --home <your home>` (a dry run; add `--apply`). It adds the `sprint` skill, the Node git guard hook and a permission preset for the stack's build, test, run and package-restore commands (no git commands) to the usual Claude Code install, and no board. Without `--stack` it detects the stack in the current folder. The `settings.json` entries are merged, with a backup; `status` includes them, and `uninstall` removes them and restores every file the kit replaced. The step-by-step guide is `docs/interview-machine.md`, and the rest of the story is on [[Sprint Mode]].
+
 ## Models
 
 Copy the tier mapping you want to change from `models.json` into `models.local.json` (untracked) and edit it. Cursor and GitHub Copilot need real model ids there.
@@ -71,7 +73,15 @@ node tools/orc.mjs sync
 npm test
 ```
 
-`sync` regenerates `CLAUDE.md`, `agents/*.md` and the review panel's three `commands/*.md`. `node tools/orc.mjs hooks --home <your home>` shows the hook entries it would merge into `settings.json` (add `--apply`; `--node` for the board reminder and the git guard without PowerShell). `hooks` prints `WARN hook script not found` for each script it wires that is not on disk, so run `install --tool claude-code --apply` first or copy the script by hand. `hooks --apply` merges only the `hooks` block: copy the `permissions` block by hand (see [[The Git Guard]]). From a development clone, `install` writes only generated files: copy the skills in `skills/` (`repo-standards`, `sprint`, `board`, `brief`, `wrap-up`) into `~/.claude/skills`, and the six hand-written workflow commands in `commands/` into `~/.claude/commands`, by hand.
+`sync` regenerates `CLAUDE.md`, `agents/*.md` and the review panel's three `commands/*.md`. `node tools/orc.mjs hooks --home <your home>` shows the hook entries it would merge into `settings.json` (add `--apply`; `--node` for the board reminder and the git guard without PowerShell). `hooks` prints `WARN hook script not found` for each script it wires that is not on disk, so run `install --tool claude-code --apply` first or copy the script by hand. `hooks --apply` merges only the `hooks` block: copy the `permissions` block by hand (see [[The Git Guard]]). From a development clone, `install` writes only generated files: copy the skills in `skills/` (`repo-standards`, `sprint`, `board`, `brief`, `wrap-up`, `orc-permissions`) into `~/.claude/skills`, and the six hand-written workflow commands in `commands/` into `~/.claude/commands`, by hand.
+
+### Fewer permission prompts
+
+The `orc-permissions` skill adds the allow rules an orchestrated task needs to `~/.claude/settings.json`, so builders and refuters stop pausing on routine commands: the orc CLI, the test runs, scratch-file helpers, and `git worktree add` and `list`. It asks which groups to add, backs the file up first, and never removes or loosens a `deny` or `ask` rule. Two risky rules, `git worktree remove` and a blanket `rm -rf`, are opt-in, each behind its own question. A rule matches the command text, so a path in a rule is not a scope, and a command that uses a shell variable for a path matches no path rule.
+
+### Contributing to this repo
+
+Contributors get `ship-prompts`, a project skill in `.claude/skills/` that loads only in this repo: sync, golden, tests, check, the tracked-path check, the README and wiki co-change, and the live install. `CONTRIBUTING.md` has the edit loop.
 
 ## Start the local board
 

@@ -6,7 +6,7 @@ Every orchestrated task writes one cost record: what each dispatch cost and whet
 
 `node tools/orc.mjs costlog --session <id>` drafts a record from the board: one row per dispatch event, with card tokens in their own table. It reads a local board (`--board <http://localhost:port> --board-repo <dir>`) or a board export file (`--board-export <file>`). Model, value, orchestrator context, loop signal and spec misses are left as `TODO` for the orchestrator. With the artifact board, export the session doc and its cards to a file as `{"sessions": {...}, "cards": {...}}`, keyed by bare ids, and pass it as `--board-export`.
 
-In Claude Code, the `wrap-up` skill runs the whole finish of a task: the full test projects once, the diff read, the pre-PR review tier, the docs check, this draft, the handoff note and the board marked Done.
+In Claude Code, the `wrap-up` skill runs the whole finish of a task: the full test projects once, the diff read, the pre-PR review tier, the docs check, this draft, an anomaly-log line when something odd happened, the handoff note and the board marked Done.
 
 ## Record format
 
@@ -67,5 +67,24 @@ The orchestrator should stay under 20% of a task's total tokens. The second revi
 `orchestration/README.md` lists ten yes-or-no or numeric questions for each review, among them whether the rate-limit guard held, whether scouts are worth keeping, refuter precision, and where builder tokens went. Each answer is written as a dated section, with a note of which questions led to a change.
 
 The review panel keeps its own numbers: run logs, per-lane precision and recall, and per-run metrics (see [[Review Panel]]). Question 3 of the review questions counts the Escaped defects lines and asks, for each, whether the marching orders carried the data precondition and the intent: if they did, the refuter missed it; if not, the spec did.
+
+## The anomaly log
+
+Something that went wrong or behaved oddly, and that no existing rule covers, needs a holding place: otherwise it is either lost or turned into a rule on one sighting. The cost log takes only orchestrated tasks, the review calibration log only review-panel findings, and `docs/rulebook-notes.md` an incident only once it has a rule. So any session, orchestrated, inline or sprint, adds one line to `anomalies.md` beside the cost logs (local and untracked):
+
+`<date> | <project> | <what happened> | <what was expected> | <how it was caught> | <status>`
+
+Status is `open`, `ruled` (naming the rule), `tooled` (naming the guard, tool or skill), `memory` or `dropped`. Something an existing rule already covers is not an anomaly: it goes in the cost log's Spec misses or Escaped defects.
+
+Before adding a line, search the file for the same cause. A second occurrence is promoted, and what it becomes depends on what repeated:
+
+| The repeat is | It becomes |
+|---|---|
+| A constraint ("never do X") | A rulebook line, with its incident in `docs/rulebook-notes.md` |
+| Something a script can check | A guard or a tool |
+| A multi-step procedure the user explains a third time | A skill |
+| A personal preference | A memory or a standing preference |
+
+A procedure is the exception: it becomes a skill on the third explanation, so one explained twice stays `open`. A single occurrence is promoted at once only when the consequence was severe: lost data or work, or something that left the session (a push, a post, a message). A repeated one-line instruction becomes a rule or a memory, not a skill, because every skill's description loads into every session. The format is in `orchestration/README.md`.
 
 Next: [[Design Decisions]]

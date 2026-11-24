@@ -12,6 +12,7 @@ This page lists what has not been verified and what is not built yet. It makes n
 
 - **Hooks are Claude Code extras.** The board reminder, the git guard, the worklog (time tracking) and the sound alerts run only there. On other tools the board update after each agent report is a manual build-loop step, and the rulebook's git rules rest on the agent following them. The guard itself is a best-effort reading of shell syntax with a documented list of what it cannot catch (see [[The Git Guard]]).
 - **Slash commands, skills and review metrics are Claude Code only.** Other tools follow `review/PROCEDURE.md`, `workflows/*.md`, `orchestration/standards.md` and `orchestration/sprint.md` by hand, and `metrics capture` reads only Claude Code transcripts.
+- **The sprint kit and `orc-permissions` are Claude Code only.** `install --sprint-kit` writes Claude Code's `settings.json`, and the permission rules both add are in Claude Code's format.
 - **Headless dispatch** (`dispatch`) runs on Antigravity and Claude Code only.
 - **One tracker helper.** The workflows' tracker contract is implemented for Azure DevOps only (`tools/tracker/ado.ps1`). GitHub, GitLab or Jira needs a helper written to `docs/tracker-contract.md`.
 - **The `dotnet-azure-devops` profile** is too large for Antigravity's cap, so it works only with uncapped tools or as a project-level rules file.

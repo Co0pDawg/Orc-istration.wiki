@@ -31,7 +31,7 @@ The guard fails open. Bad input, a missing field, a folder it cannot find, or a 
 
 `settings.example.json` runs `guard.ps1` with `-ExecutionPolicy Bypass`. Under a Restricted or AllSigned policy the script would not start, Claude Code treats that as a non-blocking hook error, and every command would run unguarded. A `settings.json` that already holds the earlier guard line (without the flag) gets the new line beside it from `hooks --apply`; delete the old one.
 
-`install --tool claude-code` copies the hook scripts into `<home>/.claude/tools/`, where the example hooks look for them (see [[Install And Quick Start]]).
+`install --tool claude-code` copies the hook scripts into `<home>/.claude/tools/`, where the example hooks look for them (see [[Install And Quick Start]]). The exception is a sprint kit (`install --sprint-kit`, see [[Sprint Mode]]): it wires the Node guard into `settings.json` itself, copies only `guard.mjs`, and its `uninstall` removes the entry it added.
 
 ## What it cannot catch
 

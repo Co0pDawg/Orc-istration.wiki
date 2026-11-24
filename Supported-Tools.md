@@ -36,7 +36,7 @@ Antigravity headless runs (`agy -p`) take a separate `headless` slug per tier; r
 
 **Claude Code.** A role with every capability gets no tool allowlist, so it keeps MCP tools such as the board writer; only those roles can write the artifact board. For the read-only refuter, read-only rests on its role body. Hooks (the board reminder and the [[The Git Guard]]), the worklog, sound alerts, the review-panel and workflow slash commands, skills and review metrics work here only. `install` also copies the hook scripts into `<home>/.claude/tools/`.
 
-**Antigravity CLI.** Per-agent model is only `inherit`, `flash` or `pro`, so Low and Mid share `flash`. No per-agent effort (headless runs take `--effort`). No subagent-stop hook, so the board update after a report is a build-loop step. Read-only is enforced by the tool allowlist, but the shell tool can still change files, so the role body forbids edits. The rulebook must stay under a 24,000-byte cap.
+**Antigravity CLI.** Per-agent model is only `inherit`, `flash` or `pro`, so Low and Mid share `flash`. No per-agent effort (headless runs take `--effort`). No subagent-stop hook, so the board update after a report is a build-loop step. Read-only is enforced by the tool allowlist, but the shell tool can still change files, so the role body forbids edits. Listing, searching and URL fetching have no dedicated tool on Antigravity (agy 1.5.16 retired them), so roles do those through the shell tool or web search. The rulebook must stay under a 24,000-byte cap.
 
 **Gemini CLI.** No reasoning-effort key. Subagents cannot dispatch subagents, and parallel subagents are not documented: dispatch one at a time. No subagent-stop hook. Read-only as for Antigravity. No user-level `AGENTS.md`, so the rulebook installs as `GEMINI.md`. Needs a paid API key or an enterprise licence.
 
@@ -64,6 +64,6 @@ For a timed build on a machine you do not own, `install --tool claude-code --spr
 
 ## Shared `~/.gemini`
 
-Antigravity and Gemini CLI both use `~/.gemini`. Installing both leaves two rulebooks there, which Antigravity may both load. `install` warns and names the file to remove.
+Antigravity and Gemini CLI both use `~/.gemini`. Installing both leaves two rulebooks there, which Antigravity may both load. `install` warns in both cases: when the other rulebook is orc-generated it names the file to remove (unless you use both tools), and when it is hand-written it asks you to review the two files, not to remove yours.
 
 Next: [[Install And Quick Start]]

@@ -38,7 +38,7 @@ The grouping follows the diff size. On a small diff (15 files or fewer and 300 c
 
 **Routed agents.** When an explorer's or the verifier's own `routing` entry in `~/.orc/config.json` names another tool first, the panel runs that role there with `orc dispatch`. A routed agent cannot be resumed, so its leads go to the verifier. If the run fails, the role runs in-session instead, and the report and run log say so.
 
-**Second reviewer.** On a Full change, wrap-up also runs one refuter, after the panel's fixes, on the first tool in the `refuter` routing entry that did not run the loop's refuters. A run that fails is reported, never replaced by the same tool.
+**Second reviewer.** On a Full change, wrap-up commits the task's work and then runs one refuter once on the first tool in the `refuter` routing entry that ran no refuter in the task. A run that fails is reported, never replaced by the same tool. The outcome is recorded in the review run log and the pull request description.
 
 **Lite mode** runs the same agents, all on the Mid tier. It is on with the `lite` argument or the line `Orc review: lite` in the developer's rulebook. A diff in an extra-scrutiny area (payment, admin, authentication and the like) always runs full.
 
@@ -71,7 +71,7 @@ The procedure is `review/corpus.md`.
 
 ## Metrics
 
-`node tools/orc.mjs metrics capture` reads a Claude Code session transcript after the run and writes one JSON report of tokens, context and outcomes to `.orc/metrics/`; `metrics report` aggregates them. It counts the verifier's lead verdicts and its finding-verification verdicts apart, reads the run log's `Verification:` line, and counts `(agent)` verdicts apart, as `calibration` does. Reports keep only repo-relative paths and a hashed developer id, and never store prompt text, file contents or agent reports. Other tools write no transcript in that shape, so metrics are Claude Code only (`review/metrics.md`).
+`node tools/orc.mjs metrics capture` reads a Claude Code session transcript after the run and writes one JSON report of tokens, context and outcomes to `.orc/metrics/`; `metrics report` aggregates them. It counts the verifier's lead verdicts and its finding-verification verdicts apart, reads the run log's `Verification:` line, and counts `(agent)` verdicts apart, as `calibration` does. Reports keep only repo-relative paths and a hashed developer id, and never store prompt text, file contents or agent reports. Other tools write no transcript in that shape, so metrics are Claude Code only (`review/metrics.md`). A run whose log names a routed agent is marked partial, and it and any run that includes it are left out of cost figures.
 
 ## Running it
 

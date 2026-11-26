@@ -23,7 +23,7 @@ From `models.json`; `models.local.json` overrides per machine.
 | Claude Code | haiku | sonnet (high effort) | opus (high effort) |
 | Antigravity CLI | flash | flash | pro |
 | Gemini CLI | gemini-3-flash-preview | gemini-3-flash-preview | gemini-3-pro-preview |
-| Codex CLI | gpt-6-luna | gpt-6.1-sol (high) | gpt-6-astra (high) |
+| Codex CLI | gpt-6-luna | gpt-6.2-sol (high) | gpt-6.2-astra (high) |
 | Cursor | inherit | inherit | inherit |
 | GitHub Copilot CLI | none set | none set | none set |
 | OpenCode | one documented id for all three tiers | | |

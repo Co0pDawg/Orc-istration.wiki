@@ -36,6 +36,10 @@ The grouping follows the diff size. On a small diff (15 files or fewer and 300 c
 8. **Run log and metrics.** Write the run log, then capture metrics. Refuted findings get their own rows, already set to `false-positive`.
 9. **Verdicts.** As the session fixes or rejects each finding, its row gets `confirmed`, `false-positive` or `wont-fix`, with the reason and its source.
 
+**Routed agents.** When an explorer's or the verifier's own `routing` entry in `~/.orc/config.json` names another tool first, the panel runs that role there with `orc dispatch`. A routed agent cannot be resumed, so its leads go to the verifier. If the run fails, the role runs in-session instead, and the report and run log say so.
+
+**Second reviewer.** On a Full change, wrap-up also runs one refuter, after the panel's fixes, on the first tool in the `refuter` routing entry that did not run the loop's refuters. A run that fails is reported, never replaced by the same tool.
+
 **Lite mode** runs the same agents, all on the Mid tier. It is on with the `lite` argument or the line `Orc review: lite` in the developer's rulebook. A diff in an extra-scrutiny area (payment, admin, authentication and the like) always runs full.
 
 Stack-specific checks come from the reviewed repo's own `REVIEW.md`, or the file its rulebook names. Without one, the lanes skip those checks.

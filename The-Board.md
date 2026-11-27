@@ -24,7 +24,7 @@ Session search finds any session on any day:
 | Artifact | a private claude.ai artifact URL | Claude Code only | The ArtifactData tool, pinned with `if_version` |
 | Local | `http://localhost:8377/` | Any tool that runs a shell | `node <board repo>/local/board.js` |
 
-A machine picks its backend by the address in `board.local.md` beside the rulebook, or the Board line `install --board` writes into the rulebook. Both take the same data, and `export` and `import` move it between them. On Claude Code only roles with every capability (builder, debugger) keep the ArtifactData tool, so on the artifact backend the orchestrator moves the refuter's stage. The local server binds 127.0.0.1, rejects foreign `Host` headers and requires a custom header on every write, so another web page cannot write to it.
+A machine picks its backend by the Board line `install` writes into the rulebook, from `board.url` (and `board.repo` for a local board) in `~/.orc/config.json` or from `--board` (the old `board.local.md` file is retired). `install --apply` saves that board for the tool, so a later `config.json` change reaches an installed tool only with `--board` or `--no-board`. Both take the same data, and `export` and `import` move it between them. On Claude Code only roles with every capability (builder, debugger) keep the ArtifactData tool, so on the artifact backend the orchestrator moves the refuter's stage. The local server binds 127.0.0.1, rejects foreign `Host` headers and requires a custom header on every write, so another web page cannot write to it.
 
 ## Data model
 
@@ -53,7 +53,7 @@ Agents write only their own card: progress lines, note and the one stage their b
 
 The authority is the ["Writing protocol" section of the Orc-Dashboard README](https://github.com/Co0pDawg/Orc-Dashboard#writing-protocol-the-orchestrator-and-its-agents). This table is a summary.
 
-In Claude Code, the `board` skill walks these writes for either backend: the times from the clock, the pinned versions, and the refuter's stage written by the orchestrator, since a refuter's tools cannot reach the board. It exists where `~/.claude/skills` has it.
+In Claude Code and Antigravity, `install` generates the `board` skill (from `orchestration/board.md`), which walks these writes for either backend: the times from the clock and the pinned versions. On Claude Code's artifact backend the orchestrator writes the refuter's stage, since a refuter's tools cannot reach that board; on a local board the refuter writes its own card.
 
 ## Running it locally
 

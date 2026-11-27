@@ -20,7 +20,7 @@ The review panel is the Full pre-PR review: read-only explorer agents run checkl
 | `review-design-explorer` | High | architecture-reviewer, type-design-analyzer, code-simplifier (large diffs only) |
 | `review-verifier` | High | Settles leads, verifies findings and reviews severity |
 
-All six are read-only roles in `roles/review-*.md`, generated and installed with the five core roles. `review/selection.md` picks the lanes from the changed files; scope keywords (`code`, `errors`, `comments`, `types`, `tests`, `simplify`, `ui`, `arch`, `secondary`, `tickets`) narrow them.
+All six are read-only roles in `core/roles/review-*.md`, generated and installed with the five core roles. `review/selection.md` picks the lanes from the changed files; scope keywords (`code`, `errors`, `comments`, `types`, `tests`, `simplify`, `ui`, `arch`, `secondary`, `tickets`) narrow them.
 
 The grouping follows the diff size. On a small diff (15 files or fewer and 300 changed lines or fewer) the comment lane runs inside the code explorer. On a large diff (60 files or more, or 2,000 changed lines or more) the design lanes move to `review-design-explorer`, so the code explorer spends its pass on correctness and security.
 
@@ -75,6 +75,6 @@ The procedure is `review/corpus.md`.
 
 ## Running it
 
-In Claude Code: `/pre-pr-review [branch] [base] [scope keywords] [lite|full]`, `/review-verdict` and `/calibration-report`. `sync` generates these three into `commands/`. They find the setup checkout through the `ORC_HOME` environment variable, else the rulebook's "Setup checkout (this machine)" line, else `~/.claude`. On other tools, the orchestrator follows `review/PROCEDURE.md` by hand.
+In Claude Code: `/pre-pr-review [branch] [base] [scope keywords] [lite|full]`, `/review-verdict` and `/calibration-report`, generated into `~/.claude/commands/` by `install` or `sync` (Antigravity gets them as skills of the same names in `~/.gemini/config/skills/`). They find the setup checkout through the rulebook's "Setup checkout (this machine)" line, else `setupCheckout` in `config.json` (under `ORC_DATA_DIR` when set, else under `~/.orc/`), else they ask. On other tools, the orchestrator follows `review/PROCEDURE.md` by hand.
 
 Next: [[The Board]]

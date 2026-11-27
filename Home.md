@@ -11,9 +11,9 @@ Orc-istration is a method and toolkit for running a team of AI coding agents the
 - **The refuter** is the reviewer whose task is to prove a change wrong.
 - **The board** is a live status page with one card per task.
 - **The review panel** is the Full pre-PR review: read-only explorer agents run checklists over the diff.
-- **The setup checkout** is the Orc-istration clone on a machine: `~/.claude` itself, or a separate clone that installs into it.
+- **The setup checkout** is the standalone Orc-istration clone on a machine, which installs into each tool's home folder.
 
-One tool-neutral rulebook (`AGENTS.md`) and eleven role files (`roles/*.md`: five core roles and six review-panel roles) are turned into native agent files for seven tools by `tools/orc.mjs`. Around the loop sit portable workflows (take a ticket, open a draft PR, fix CI), per-repo coding standards, and a timeboxed sprint mode with a one-command kit for a borrowed machine. It is MIT-licensed.
+One tool-neutral rulebook (`core/AGENTS.md`) and eleven role files (`core/roles/*.md`: five core roles and six review-panel roles) are turned into native agent files for seven tools by `tools/orc.mjs`. Around the loop sit portable workflows (take a ticket, open a draft PR, fix CI), per-repo coding standards, and a timeboxed sprint mode with a one-command kit for a borrowed machine. It is MIT-licensed.
 
 ## The loop at a glance
 

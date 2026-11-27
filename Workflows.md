@@ -7,11 +7,11 @@ The workflows are procedures for the work around the build loop: taking a ticket
 | `start.md` | `/start <ticket>` | Works a ticket end to end: fetch and judge it, plan, branch, grill, build loop with a commit and push per accepted task, full tests once, pre-PR review, live verification, durable-rules check. Progress shows as one live checklist comment on the ticket. It never opens the PR. |
 | `grill.md` | `/grill [plan]` | Interviews the developer on a plan until no decision is open, then appends a Decisions list. |
 | `draft-pr.md` | `/draft-pr` | Writes the description from the branch and its work items and opens a draft PR. Never an active one. |
-| `peer-review.md` | `/peer-review <PR>` | Reviews and fixes a teammate's PR on a `review/<id>-fix` branch, at a tier (S, M, L, XL) scored from the diff by `peer-review-score.sh`. At L, the panel's verifier decides each finding and only its verdict is logged; the extra refuter adds findings it shows were missed and never overturns a verifier verdict. |
+| `peer-review.md` | `/peer-review <PR>` | Reviews and fixes a teammate's PR on a `review/<id>-fix` branch, at a tier (S, M, L, XL) scored from the diff by `node tools/orc.mjs pr-size`. At L, the panel's verifier decides each finding and only its verdict is logged; the extra refuter adds findings it shows were missed and never overturns a verifier verdict. |
 | `create.md` | `/create` | Files a work item from the conversation, after the developer confirms it. Never touches git. |
 | `fix-ci.md` | `/fix-ci [run]` | Gets a failing pipeline back to green in diagnose, fix, deliver cycles, capped at 3 deliveries. It pushes only when the request says so. |
 
-In Claude Code each runs through a hand-written wrapper in `commands/`. On other tools the orchestrator follows `workflows/<name>.md` by hand. Either way the rulebook still governs every dispatch: marching orders, the build loop, the rate-limit guard, test runs, review tiers and the board.
+In Claude Code `install` and `sync` generate a wrapper for each into `~/.claude/commands/` from `core/procedures.mjs` (Antigravity gets them as skills in `~/.gemini/config/skills/`). On other tools the orchestrator follows `workflows/<name>.md` by hand. Either way the rulebook still governs every dispatch: marching orders, the build loop, the rate-limit guard, test runs, review tiers and the board.
 
 ## Live verification in `/start`
 

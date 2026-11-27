@@ -16,7 +16,7 @@ node tools/orc.mjs check
 npm test
 ```
 
-`build` writes `dist/<tool>/...` (untracked) and prints each file's size and the tool's gaps. `check` regenerates every tool's files, compares the checked-in ones, validates `models.json` and the standards archive, and fails if a rulebook is over its tool's size cap. `npm test` runs every test file in `tests/`: goldens, install, tooling, standards and review-panel tools, and the sprint tests (theme tokens and contrast, the theme picker, `make-story.mjs` and the story page).
+`build` writes `dist/<tool>/...` (untracked) and prints each file's size and the tool's gaps. `check` regenerates every tool's files, compares every tool's build with `tests/golden/<tool>/`, validates `models.json` and the standards archive, and fails if a rulebook is over its tool's size cap. `npm test` runs every test file in `tests/`: goldens, install, tooling, standards and review-panel tools, and the sprint tests (theme tokens and contrast, the theme picker, `make-story.mjs` and the story page).
 
 ## Install for a tool
 
@@ -47,7 +47,7 @@ node tools/orc.mjs install --tool antigravity --apply --board http://localhost:8
 
 For `--tool claude-code`, `install` also copies the scripts the example hooks run (`guard.ps1`, `guard.mjs`, `board-reminder.ps1` and `board-reminder.mjs`) into `<home>/.claude/tools/`. They are recorded in the manifest and `status` compares them like the generated files. A differing copy there that you made by hand before is kept and reported as `kept (hand-copied hook script ...)`; `--force` replaces it, with a backup. `uninstall` deletes the scripts but leaves their entries in `settings.json`: remove those hook entries by hand, or every Bash and PowerShell call reports a failing hook.
 
-**The sprint kit.** On a borrowed machine for a timed build, install the sprint kit instead: `install --tool claude-code --sprint-kit [--stack dotnet|node|python] --home <your home>` (a dry run; add `--apply`). It adds the `sprint` skill, the Node git guard hook and a permission preset for the stack's build, test, run and package-restore commands (no git commands) to the usual Claude Code install, and no board. Without `--stack` it detects the stack in the current folder. The `settings.json` entries are merged, with a backup; `status` includes them, and `uninstall` removes them and restores every file the kit replaced. The step-by-step guide is `docs/interview-machine.md`, and the rest of the story is on [[Sprint Mode]].
+**The sprint kit.** On a borrowed machine for a timed build, install the sprint kit instead: `install --tool claude-code --sprint-kit [--stack dotnet|node|python] [--home <your home>]` (a dry run; add `--apply`). It installs only the rulebook, the roster agents, the three review commands, the `sprint` skill, the Node git guard hook and a permission preset for the stack's build, test, run and package-restore commands (no git commands): no other routine skills, no workflow commands, no `orc-permissions` and no board. Without `--stack` it detects the stack in the current folder. The `settings.json` entries are merged, with a backup; `status` includes them, and `uninstall` removes them and restores every file the kit replaced. The step-by-step guide is `docs/interview-machine.md`, and the rest of the story is on [[Sprint Mode]].
 
 ## Models
 
@@ -63,19 +63,24 @@ Save the printed fragment as `models.local.json`. Without `--family` the helper 
 
 ## Claude Code
 
-Two ways to set it up:
-
-- **Checked out as `~/.claude`.** Claude Code reads the checked-in files directly, so there is nothing to install. Restoring the repo into an existing `~/.claude` is described in the repo README under "Restore on a new machine".
-- **A development clone elsewhere.** Install from the clone: `install --tool claude-code --home <your home>` (a dry run; add `--apply`). `--tool claude-code` always needs `--home`. `status --tool claude-code --home <your home>` shows whether the live copy matches. Set `ORC_HOME` to the clone, or rely on the "Setup checkout" line `install` writes, so the slash commands and skills find it. See "Development clone vs the live setup" in `CONTRIBUTING.md`.
-
-After editing `AGENTS.md`, `roles/` or `adapters/`:
+Clone this repo anywhere outside `~/.claude`, then install from it (`--home` defaults to your home for every tool, `claude-code` included):
 
 ```
-node tools/orc.mjs sync
+node tools/orc.mjs install --tool claude-code           # dry run
+node tools/orc.mjs install --tool claude-code --apply   # backs up anything it replaces
+```
+
+`install` writes the rulebook (`~/.claude/CLAUDE.md` and `AGENTS.md`), the roster and review-panel `agents/*.md`, the nine generated commands in `~/.claude/commands/` (six workflow and three review, from `core/procedures.mjs`), the five generated routine skills (`board`, `brief`, `wrap-up`, `sprint`, `repo-standards`) and the `orc-permissions` skill (`adapters/claude-code/skills/orc-permissions/`) in `~/.claude/skills/`, and the four hook scripts in `~/.claude/tools/`. Nothing is copied by hand. `status --tool claude-code` shows whether the live copy matches, and `sync --apply` updates every tool listed in `~/.orc/config.json` `activeTools` (`install --all`). The generated skills and commands find this checkout through the rulebook's "Setup checkout (this machine)" line, else `setupCheckout` in `~/.orc/config.json` (`ORC_HOME` is no longer read). See "Standalone checkout and the live install" in `CONTRIBUTING.md`, and "Moving off a `~/.claude` checkout" in the repo README if you have an older `~/.claude` checkout.
+
+After editing `core/AGENTS.md`, `core/roles/`, `core/procedures.mjs` or `adapters/`:
+
+```
+node tools/orc.mjs golden
 npm test
+node tools/orc.mjs check
 ```
 
-`sync` regenerates `CLAUDE.md`, `agents/*.md` and the review panel's three `commands/*.md`. `node tools/orc.mjs hooks --home <your home>` shows the hook entries it would merge into `settings.json` (add `--apply`; `--node` for the board reminder and the git guard without PowerShell). `hooks` prints `WARN hook script not found` for each script it wires that is not on disk, so run `install --tool claude-code --apply` first or copy the script by hand. `hooks --apply` merges only the `hooks` block: copy the `permissions` block by hand (see [[The Git Guard]]). From a development clone, `install` writes only generated files: copy the skills in `skills/` (`repo-standards`, `sprint`, `board`, `brief`, `wrap-up`, `orc-permissions`) into `~/.claude/skills`, and the six hand-written workflow commands in `commands/` into `~/.claude/commands`, by hand.
+`golden` regenerates `tests/golden/<tool>/` (nothing generated is checked in at the repo root). `node tools/orc.mjs hooks --home <your home>` shows the hook entries it would merge into `settings.json` (add `--apply`; `--node` for the board reminder and the git guard without PowerShell). `hooks` prints `WARN hook script not found` for each script it wires that is not on disk, so run `install --tool claude-code --apply` first. `hooks --apply` merges only the `hooks` block: copy the `permissions` block by hand (see [[The Git Guard]]).
 
 ### Fewer permission prompts
 
@@ -83,7 +88,7 @@ The `orc-permissions` skill adds the allow rules an orchestrated task needs to `
 
 ### Contributing to this repo
 
-Contributors get `ship-prompts`, a project skill in `.claude/skills/` that loads only in this repo: sync, golden, tests, check, the tracked-path check, the README, changelog and wiki co-change, and the live install. `CONTRIBUTING.md` has the edit loop.
+Contributors get `ship-prompts`, a project skill in `.claude/skills/` and `.agents/skills/` that loads only in this repo: golden, tests, check, the tracked-path check, the README, changelog and wiki co-change, and the live install (`sync --apply`). `CONTRIBUTING.md` has the edit loop.
 
 Every user-facing pull request adds a line under `## [Unreleased]` in `CHANGELOG.md`. To cut a release, run `node tools/orc.mjs release <patch|minor|major>` to preview it and add `--apply` to write `package.json` and `CHANGELOG.md` (it never runs git), then open a draft pull request titled `Release vX.Y.Z`. When it merges, a workflow tags the commit that set the version and publishes the GitHub Release from that changelog section. Released sections never change afterwards: CI fails a pull request that edits one. `CONTRIBUTING.md`, "Changelog and releases", has the details.
 

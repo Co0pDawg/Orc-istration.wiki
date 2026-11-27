@@ -20,7 +20,7 @@ Scouts and researchers stop at item 8. Item 9, the intent, is the ticket brief p
 
 ## Tooling
 
-`node tools/orc.mjs brief new [--role <name>]` prints the template, parsed from `AGENTS.md`; items 9 to 11 appear only for the builder, refuter and debugger, and item 9 is prefilled `n/a` for a builder or debugger; for those three roles item 2 also prints the `Worktree:` line to fill. `brief lint <file>` checks a brief: every item present, in order and filled in, item 4 naming a command, item 6 stating a cap, the `BOARD:` line in its form, and, for a builder, refuter or debugger, a `Worktree:` line in item 2 whose commit is a 7 to 64 character hex hash. For a refuter, item 9 must be a path, the criteria or `none: <why>`: never empty, `n/a`, a placeholder such as `TBD`, or a bare `none`. A brief still on the old ten-item numbering is told that Intent is new at item 9. `dispatch` lints a brief before it runs a role headlessly.
+`node tools/orc.mjs brief new [--role <name>]` prints the template, parsed from `core/AGENTS.md`; items 9 to 11 appear only for the builder, refuter and debugger, and item 9 is prefilled `n/a` for a builder or debugger; for those three roles item 2 also prints the `Worktree:` line to fill. `brief lint <file>` checks a brief: every item present, in order and filled in, item 4 naming a command, item 6 stating a cap, the `BOARD:` line in its form, and, for a builder, refuter or debugger, a `Worktree:` line in item 2 whose commit is a 7 to 64 character hex hash. For a refuter, item 9 must be a path, the criteria or `none: <why>`: never empty, `n/a`, a placeholder such as `TBD`, or a bare `none`. A brief still on the old ten-item numbering is told that Intent is new at item 9. `dispatch` lints a brief before it runs a role headlessly.
 
 **Routing.** `brief lint <file> --role <name> [--from <tool id>]` ends with a `next:` line that says how to dispatch. It reads the role's own `routing` entry in `~/.orc/config.json` (`fallback` alone never reroutes a role):
 
@@ -78,6 +78,6 @@ The brief below is an example written for this page. It is not taken from a real
 
 The refuter for the same task gets the same scope, the builder's report and the diff, plus a checklist: every requirement in item 1 met, the error shape in item 7 reused, a mutation check on the length rule. Its item 9 would hold the ticket's acceptance criteria verbatim, so it can check the spec against them.
 
-In [[Sprint Mode]], items 6 to 11 are waived, so a headless `dispatch` of such a brief needs `--no-lint`. The authority is the "Marching orders" section of `AGENTS.md`.
+In [[Sprint Mode]], items 6 to 11 are waived, so a headless `dispatch` of such a brief needs `--no-lint`. The authority is the "Marching orders" section of `core/AGENTS.md`.
 
 Next: [[Review And Quality]]

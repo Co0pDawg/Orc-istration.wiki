@@ -58,6 +58,6 @@ When the must-fixes are only tests plus one small guard, the orchestrator may ac
 - On Claude Code, the [[The Git Guard]] hook denies a commit or push to a protected branch and keeps the read-only roles from changing git state, directly or through another shell.
 - Every orchestrated task goes on [[The Board]] and writes a [[Cost Tracking]] record.
 
-For a timeboxed build the user asks for, [[Sprint Mode]] shrinks this loop for one task. The authority for all of this is `AGENTS.md` in the repo; this page summarises it.
+For a timeboxed build the user asks for, [[Sprint Mode]] shrinks this loop for one task. The authority for all of this is `core/AGENTS.md` in the repo; this page summarises it.
 
 Next: [[The Roster]]

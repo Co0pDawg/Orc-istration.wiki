@@ -3,7 +3,7 @@ A repo's coding standards are one file, `STANDARDS.md` at its root. Builders fol
 ## Terms
 
 - **The archive** is `standards/` in the setup checkout: one file per stack, plus general rules for every project, each rule paraphrased and cited to a primary source, ending in a `## Review checklist`. The format is `standards/README.md`.
-- **The setup checkout** is the Orc-istration clone on this machine. It is found through the `ORC_HOME` environment variable, else the "Setup checkout (this machine)" line that `install` writes into the rulebook, else `~/.claude` when it holds `tools/orc.mjs`, else by asking the user.
+- **The setup checkout** is the Orc-istration clone on this machine. It is found through the "Setup checkout (this machine)" line that `install` writes into the rulebook, else `setupCheckout` in `config.json` (under `ORC_DATA_DIR` when set, else under `~/.orc/`), else by asking the user.
 - **The marker** is line 1 of a generated `STANDARDS.md`: the stacks and imports it was built from and a hash of the rest of the file.
 
 ## The archive
@@ -44,7 +44,7 @@ The dry run names the state: `create`, `unchanged`, `replace`, `REPLACE DROPS` (
 - Builder briefs list `STANDARDS.md` under Known. The builder follows the sections for the stacks it touches and every general section, and says which it applied.
 - Refuter briefs name its review checklists. The refuter checks the diff against the checklist of every touched stack and every general section, and lists each failed item as a finding.
 
-Claude Code also gets the procedure as the `repo-standards` skill, where `~/.claude/skills` has a copy.
+Claude Code and Antigravity also get the procedure as the generated `repo-standards` skill (`~/.claude/skills/` and `~/.gemini/config/skills/`), installed by `install` and `sync`.
 
 The Orc-istration repo has a `STANDARDS.md` of its own, composed from the `design-principles`, `powershell` and `typescript` archive entries.
 

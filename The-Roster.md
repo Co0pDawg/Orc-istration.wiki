@@ -1,4 +1,4 @@
-Five core roles cover the build loop: a scout, a researcher, a builder, a refuter and a debugger. Six more run the [[Review Panel]]. Each is a tool-neutral file in `roles/*.md` with a tier, an access level and a fixed report format, which the generator turns into each tool's agent files.
+Five core roles cover the build loop: a scout, a researcher, a builder, a refuter and a debugger. Six more run the [[Review Panel]]. Each is a tool-neutral file in `core/roles/*.md` with a tier, an access level and a fixed report format, which the generator turns into each tool's agent files.
 
 ## At a glance
 

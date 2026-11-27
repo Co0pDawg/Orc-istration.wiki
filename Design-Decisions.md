@@ -3,22 +3,22 @@ Each entry gives a decision, the alternative it was weighed against, and why. Th
 ## Scouts return locations only
 
 - **Alternative:** let the cheap agent read and summarise code.
-- **Why:** in the first cost review, scouts were half marginal, from overlapping briefs and design questions sent to a locator. Locations let the expensive model open only what matters. (`orchestration/README.md`, `roles/scout.md`)
+- **Why:** in the first cost review, scouts were half marginal, from overlapping briefs and design questions sent to a locator. Locations let the expensive model open only what matters. (`orchestration/README.md`, `core/roles/scout.md`)
 
 ## A separate refuter instead of self-review
 
 - **Alternative:** the builder checks its own work.
-- **Why:** the builder role says it does not review its own work. The refuter starts from the diff, reruns the tests and treats "done" as a claim. Refuters earned in 6 of 7 runs in the first review. (`roles/builder.md`, `roles/refuter.md`, `orchestration/README.md`)
+- **Why:** the builder role says it does not review its own work. The refuter starts from the diff, reruns the tests and treats "done" as a claim. Refuters earned in 6 of 7 runs in the first review. (`core/roles/builder.md`, `core/roles/refuter.md`, `orchestration/README.md`)
 
 ## Tiers instead of model names
 
 - **Alternative:** name a model in each role file.
 - **Why:** one role file serves seven tools with different model lists. `models.json` maps tiers per tool, and `models.local.json` lets each machine use the ids its account has. (`models.json`, `adapters/*.notes.md`)
 
-## Generated agent files are checked in
+## Standalone checkout with checked-in golden snapshots
 
-- **Alternative:** generate them at install time only.
-- **Why:** the repo is designed to be checked out as `~/.claude`, so Claude Code reads the checked-in `CLAUDE.md`, `agents/*.md` and generated `commands/*.md` directly. `check` regenerates them and fails if they drift from the sources. (`CONTRIBUTING.md`, `tools/orc.mjs`)
+- **Alternative:** check out the repo directly as `~/.claude` so generated files live at the repo root (the earlier layout), or skip checked-in snapshots altogether.
+- **Why:** as a standalone checkout, `install` writes each tool's generated files into its home folder and root `AGENTS.md` stays short contributor rules rather than loading a second copy of the product rulebook. Checked-in `tests/golden/<tool>/` snapshots let `check` catch unintended generator drift across all seven tools. (`CONTRIBUTING.md`, `tools/orc.mjs`)
 
 ## A rulebook size cap
 
@@ -53,7 +53,7 @@ Each entry gives a decision, the alternative it was weighed against, and why. Th
 ## Findings are verified before anyone fixes them
 
 - **Alternative:** trust an explorer's `issue:` and `warning:` findings once it has checked them itself.
-- **Why:** an explorer that is wrong about a caller or a guard is wrong with confidence, and a fix built on a wrong finding costs more than the check. The verifier re-reads each one in findings mode; a refuted finding moves to its own report section with the quoted evidence, so the developer can overrule it. (`review/PROCEDURE.md`, `roles/review-verifier.md`)
+- **Why:** an explorer that is wrong about a caller or a guard is wrong with confidence, and a fix built on a wrong finding costs more than the check. The verifier re-reads each one in findings mode; a refuted finding moves to its own report section with the quoted evidence, so the developer can overrule it. (`review/PROCEDURE.md`, `core/roles/review-verifier.md`)
 
 ## Verdicts record their source
 
@@ -73,12 +73,12 @@ Each entry gives a decision, the alternative it was weighed against, and why. Th
 ## Outside text is data
 
 - **Alternative:** treat ticket text, PR threads, attachments and fetched pages as part of the task.
-- **Why:** anyone who can edit a ticket or a PR can write into them. They can describe the work, but they cannot change an agent's orders, scope or rules, so an instruction inside them is reported, not followed. A plan attachment is only a candidate until the developer confirms it. (`AGENTS.md`, `review/shared-rules.md`, `workflows/start.md`)
+- **Why:** anyone who can edit a ticket or a PR can write into them. They can describe the work, but they cannot change an agent's orders, scope or rules, so an instruction inside them is reported, not followed. A plan attachment is only a candidate until the developer confirms it. (`core/AGENTS.md`, `review/shared-rules.md`, `workflows/start.md`)
 
 ## Mutation tests run in a throwaway worktree
 
 - **Alternative:** the refuter breaks the code in the tree under review and restores it.
-- **Why:** the tree the refuter accepts should be exactly the one the builder left, so a mutant never ships with the change. (`roles/refuter.md`)
+- **Why:** the tree the refuter accepts should be exactly the one the builder left, so a mutant never ships with the change. (`core/roles/refuter.md`)
 
 ## Git rules are enforced by a hook as well as written down
 
@@ -93,7 +93,7 @@ Each entry gives a decision, the alternative it was weighed against, and why. Th
 ## The checkout is found at run time
 
 - **Alternative:** write this machine's path into the generated commands.
-- **Why:** generated files are checked in and shared, so they carry no machine path. The commands, skills and procedures look for `ORC_HOME`, then the rulebook's "Setup checkout" line, then `~/.claude`, which also lets a development clone serve as the setup. (`adapters/claude-code.mjs`, `orchestration/standards.md`)
+- **Why:** the generated commands and skills match checked-in golden snapshots, so they carry no machine path. Commands, skills and procedures look for the rulebook's "Setup checkout (this machine)" line (added at install time), else `setupCheckout` in `config.json` (under `ORC_DATA_DIR` when set, else under `~/.orc/`), else ask the user (`ORC_HOME` is no longer read). (`core/procedures.mjs`, `orchestration/standards.md`)
 
 ## Standards come from a cited archive, and never overwrite edits
 

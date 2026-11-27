@@ -6,8 +6,8 @@ Each adapter also lists its gaps. `node tools/orc.mjs build` prints them and app
 
 | Tool | Rulebook | Agents | Verified |
 |---|---|---|---|
-| Claude Code | `~/.claude/CLAUDE.md` + `AGENTS.md`, plus the review panel's `commands/*.md` | `~/.claude/agents/` | Live: developed here; sessions run on the generated files, installed from a development clone, since 2026-11-18 |
-| Antigravity CLI | `~/.gemini/AGENTS.md` | `~/.gemini/config/agents/` | One headless live run of the generated builder on a throwaway project (agy 1.5.16), 2026-11-24 |
+| Claude Code | `~/.claude/CLAUDE.md` + `AGENTS.md`, `commands/*.md` (6 workflow + 3 review), `skills/` (5 routine + `orc-permissions`) | `~/.claude/agents/` | Live: developed here; sessions run on the generated files since 2026-11-18 |
+| Antigravity CLI | `~/.gemini/AGENTS.md`, plus `config/skills/` (14 routine, workflow and review skills) | `~/.gemini/config/agents/` | One headless live run of the generated builder on a throwaway project (agy 1.5.16), 2026-11-24 |
 | Gemini CLI | `~/.gemini/GEMINI.md` | `~/.gemini/agents/` | Tests only |
 | Codex CLI | `~/.codex/AGENTS.md` | `~/.codex/agents/*.toml` | Golden-file tests; live practice builds through builder, refuter, rework and accept, in separate sessions and with named-role dispatch; workspace-write with MXC on native Windows |
 | Cursor | none global: `dist/cursor/project/AGENTS.md` into a project | `~/.cursor/agents/` | Tests only |
@@ -34,7 +34,7 @@ Antigravity headless runs (`agy -p`) take a separate `headless` slug per tier; r
 
 ## Gaps and workarounds
 
-**Claude Code.** A role with every capability gets no tool allowlist, so it keeps MCP tools such as the board writer; only those roles can write the artifact board. For the read-only refuter, read-only rests on its role body. The board reminder hook, the worklog, sound alerts, the review-panel and workflow slash commands, skills and review metrics work here only. `install` also copies the hook scripts into `<home>/.claude/tools/`.
+**Claude Code.** A role with every capability gets no tool allowlist, so it keeps MCP tools such as the board writer; only those roles can write the artifact board. For the read-only refuter, read-only rests on its role body. The board-reminder hook, the worklog, sound alerts and review metrics work here only; generated slash commands and skills are Claude Code and Antigravity only, and [[The Git Guard]] runs on both. `install` also copies the hook scripts into `<home>/.claude/tools/`.
 
 **Antigravity CLI.** Per-agent model is only `inherit`, `flash` or `pro`, so Low and Mid share `flash`. No per-agent effort (headless runs take `--effort`). No subagent-stop hook, so the board update after a report is a build-loop step. Read-only is enforced by the tool allowlist, but the shell tool can still change files, so the role body forbids edits. Listing, searching and URL fetching have no dedicated tool on Antigravity (agy 1.5.16 retired them), so roles do those through the shell tool or web search. The rulebook must stay under a 24,000-byte cap.
 
@@ -56,11 +56,11 @@ Antigravity headless runs (`agy -p`) take a separate `headless` slug per tier; r
 
 **OpenCode.** One model id is documented, so every tier uses it until others are set. Read-only roles deny `edit` only; the shell stays allowed. Hooks are TypeScript plugins, not shell commands.
 
-**All tools but Claude Code** use the local board backend only, follow `review/PROCEDURE.md` and `workflows/*.md` by hand (no slash commands), and write no review metrics. `node tools/orc.mjs dispatch` runs a role headlessly on Claude Code, Antigravity and Codex; the other four have no documented headless recipe.
+**All tools but Claude Code** use the local board backend only and write no review metrics; all tools but Claude Code and Antigravity follow `review/PROCEDURE.md`, `workflows/*.md` and the `orchestration/` procedures by hand (no generated commands or skills). `node tools/orc.mjs dispatch` runs a role headlessly on Claude Code, Antigravity and Codex; the other four have no documented headless recipe.
 
 ## The sprint kit (Claude Code only)
 
-For a timed build on a machine you do not own, `install --tool claude-code --sprint-kit [--stack dotnet|node|python] --home <home>` (a dry run; add `--apply`) installs a sprint kit: the roster agents, the generated rulebook, the `sprint` skill, the Node git guard hook and a permission preset for the stack's build, test, run and package-restore commands. It leaves out the board, the cost log, the worklog and peon hooks, plugins, the status line, and model and effort settings, and `uninstall` restores everything it replaced. The kit is Claude Code only: it writes Claude Code's `settings.json`, and no other adapter takes `--sprint-kit`. The step-by-step guide is [`docs/interview-machine.md`](https://github.com/Co0pDawg/Orc-istration/blob/main/docs/interview-machine.md); see also [[Sprint Mode]].
+For a timed build on a machine you do not own, `install --tool claude-code --sprint-kit [--stack dotnet|node|python] [--home <home>]` (a dry run; add `--apply`) installs a sprint kit: the roster agents, the generated rulebook, the three review commands, the `sprint` skill, the Node git guard hook and a permission preset for the stack's build, test, run and package-restore commands. It leaves out the board, the cost log, the worklog and peon hooks, plugins, the status line, and model and effort settings, and `uninstall` restores everything it replaced. The kit is Claude Code only: it writes Claude Code's `settings.json`, and no other adapter takes `--sprint-kit`. The step-by-step guide is [`docs/interview-machine.md`](https://github.com/Co0pDawg/Orc-istration/blob/main/docs/interview-machine.md); see also [[Sprint Mode]].
 
 ## Shared `~/.gemini`
 

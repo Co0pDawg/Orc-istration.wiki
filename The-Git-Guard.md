@@ -1,4 +1,4 @@
-The git guard is a hook that enforces the rulebook's hard git rules in the harness instead of only in prose. It runs before each shell command in Claude Code (the Bash and PowerShell tools) and Antigravity CLI: it reads each command before it runs and either lets it through, asks you first, or denies it and sends the reason back to the agent. The source of truth is [`docs/git-guard.md`](https://github.com/Co0pDawg/Orc-istration/blob/main/docs/git-guard.md), `tools/guard.ps1` and `tools/guard.mjs`.
+The git guard is a hook for Claude Code and Antigravity CLI that enforces the rulebook's hard git rules in the harness instead of only in prose. It is a PreToolUse hook on Claude Code's Bash and PowerShell tools and on Antigravity's `run_command` tool: it reads each command before it runs and either lets it through, asks you first, or denies it and sends the reason back to the agent. The source of truth is the "The git guard" section of the repo README, `tools/guard.ps1` and `tools/guard.mjs`.
 
 ## Two variants
 
@@ -47,7 +47,7 @@ The guard fails open. Bad input, a missing field, a folder it cannot find, or a 
 
 ## Wiring and install
 
-`settings.example.json` runs `guard.ps1` with `-ExecutionPolicy Bypass`. Under a Restricted or AllSigned policy the script would not start, Claude Code treats that as a non-blocking hook error, and every command would run unguarded. A `settings.json` that already holds the earlier guard line (without the flag) gets the new line beside it from `hooks --apply`; delete the old one.
+`adapters/claude-code/settings.example.json` runs `guard.ps1` with `-ExecutionPolicy Bypass`. Under a Restricted or AllSigned policy the script would not start, Claude Code treats that as a non-blocking hook error, and every command would run unguarded. A `settings.json` that already holds the earlier guard line (without the flag) gets the new line beside it from `hooks --apply`; delete the old one.
 
 `install --tool claude-code` copies the hook scripts into `<home>/.claude/tools/`, where the example hooks look for them (see [[Install And Quick Start]]). The exception is a sprint kit (`install --sprint-kit`, see [[Sprint Mode]]): it wires the Node guard into `settings.json` itself, copies only `guard.mjs`, and its `uninstall` removes the entry it added.
 

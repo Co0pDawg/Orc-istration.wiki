@@ -6,7 +6,9 @@ Every orchestrated task writes one cost record: what each dispatch cost and whet
 
 `node tools/orc.mjs costlog --session <id>` drafts a record from the board: one row per dispatch event, with card tokens in their own table. It reads a local board (`--board <http://localhost:port> --board-repo <dir>`) or a board export file (`--board-export <file>`). Model, value, orchestrator context, loop signal and spec misses are left as `TODO` for the orchestrator. With the artifact board, export the session doc and its cards to a file as `{"sessions": {...}, "cards": {...}}`, keyed by bare ids, and pass it as `--board-export`.
 
-In Claude Code, the `wrap-up` skill runs the whole finish of a task: the full test projects once, the diff read, the pre-PR review tier, the docs check, this draft, an anomaly-log line when something odd happened, the handoff note and the board marked Done.
+In Claude Code, the `wrap-up` skill runs the whole finish of a task: the full test projects once, the diff read, the pre-PR review tier, the docs check, this draft, an anomaly-log line when something odd happened, the handoff note, removing only the worktrees the task created (a fully clean one directly; any other only after you say yes in one question), and the board marked Done.
+
+A dispatch's report, a run that ended with no report, and a process proven gone are three different things: only a report settles a dispatch, and a quiet or timed-out agent may still be running, so nothing else writes in its tree until it is proven stopped.
 
 ## Record format
 
@@ -23,7 +25,7 @@ One row per dispatch, in order. A continued agent gets its own row with its toke
 | Tokens | From the completion notice |
 | Tools | Tool uses |
 | Time | Minutes |
-| Result | ACCEPT, REWORK, DONE, rows located |
+| Result | ACCEPT, REWORK, DONE, BLOCKED, PARTIAL, QUESTION, rows located; or how a dispatch ended without a report: `no report (exited)`, `no report (timed out)`, `unknown (may still run)` |
 | Value | `earned`, `marginal` or `waste`, with the reason |
 
 Below the table: **Totals** (tokens, wall clock, and the orchestrator's own context size at start and end), **Loop signal** (what the builder and refuter loop caught, including SPEC VS INTENT entries and REWORK rounds, and which pre-PR review tier was used), and **Spec misses** (anything the marching orders got wrong that cost a dispatch).

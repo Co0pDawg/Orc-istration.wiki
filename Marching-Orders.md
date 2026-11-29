@@ -5,7 +5,7 @@ The marching orders are the eleven-item brief the orchestrator writes for every 
 | # | Item | Why it exists |
 |---|---|---|
 | 1 | Goal, in one sentence | A goal that needs two sentences is usually two tasks. |
-| 2 | Scope: exact files or URLs | The agent opens only what matters instead of rediscovering the codebase. |
+| 2 | Scope: exact files or URLs; a builder, refuter or debugger brief adds `Worktree: <path> on <branch> @ <commit>, <reason>` | The agent opens only what matters instead of rediscovering the codebase, and the spec names the tree and commit it was written against, so it is never written against a stale checkout or a tree another session is using. |
 | 3 | May change / must not change | A builder that needs another file stops with BLOCKED instead of widening scope. |
 | 4 | Must verify: exact commands | "Tests pass" means the named commands ran green, not a guess. |
 | 5 | Do not: the known traps | Mistakes already made once are not made again. |
@@ -20,7 +20,7 @@ Scouts and researchers stop at item 8. Item 9, the intent, is the ticket brief p
 
 ## Tooling
 
-`node tools/orc.mjs brief new [--role <name>]` prints the template, parsed from `AGENTS.md`; items 9 to 11 appear only for the builder, refuter and debugger, and item 9 is prefilled `n/a` for a builder or debugger. `brief lint <file>` checks a brief: every item present, in order and filled in, item 4 naming a command, item 6 stating a cap, and the `BOARD:` line in its form. For a refuter, item 9 must be a path, the criteria or `none: <why>`: never empty, `n/a`, a placeholder such as `TBD`, or a bare `none`. A brief still on the old ten-item numbering is told that Intent is new at item 9. `dispatch` lints a brief before it runs a role headlessly.
+`node tools/orc.mjs brief new [--role <name>]` prints the template, parsed from `AGENTS.md`; items 9 to 11 appear only for the builder, refuter and debugger, and item 9 is prefilled `n/a` for a builder or debugger; for those three roles item 2 also prints the `Worktree:` line to fill. `brief lint <file>` checks a brief: every item present, in order and filled in, item 4 naming a command, item 6 stating a cap, the `BOARD:` line in its form, and, for a builder, refuter or debugger, a `Worktree:` line in item 2 whose commit is a 7 to 64 character hex hash. For a refuter, item 9 must be a path, the criteria or `none: <why>`: never empty, `n/a`, a placeholder such as `TBD`, or a bare `none`. A brief still on the old ten-item numbering is told that Intent is new at item 9. `dispatch` lints a brief before it runs a role headlessly.
 
 In Claude Code, the `brief` skill runs this loop before a dispatch: `brief new` into the scratchpad, every item filled, then `brief lint` until it passes.
 
@@ -49,6 +49,8 @@ The brief below is an example written for this page. It is not taken from a real
    under 12 characters, with a field-level error message.
 2. SCOPE: src/signup/validate.js, src/signup/handler.js,
    tests/signup/validate.test.js.
+   Worktree: ../app-signup on feat/signup-validation @ 4f9c2e1, a fresh
+   worktree off origin/main, fetched before the spec.
 3. MAY CHANGE: the three files above. MUST NOT CHANGE: the user table
    schema, other handlers, shared error-message strings.
 4. MUST VERIFY: npm test -- tests/signup/validate.test.js ; npm run lint

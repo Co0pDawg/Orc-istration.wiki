@@ -83,7 +83,23 @@ The `orc-permissions` skill adds the allow rules an orchestrated task needs to `
 
 ### Contributing to this repo
 
-Contributors get `ship-prompts`, a project skill in `.claude/skills/` that loads only in this repo: sync, golden, tests, check, the tracked-path check, the README and wiki co-change, and the live install. `CONTRIBUTING.md` has the edit loop.
+Contributors get `ship-prompts`, a project skill in `.claude/skills/` that loads only in this repo: sync, golden, tests, check, the tracked-path check, the README, changelog and wiki co-change, and the live install. `CONTRIBUTING.md` has the edit loop.
+
+Every user-facing pull request adds a line under `## [Unreleased]` in `CHANGELOG.md`. To cut a release, run `node tools/orc.mjs release <patch|minor|major>` to preview it and add `--apply` to write `package.json` and `CHANGELOG.md` (it never runs git), then open a draft pull request titled `Release vX.Y.Z`. When it merges, a workflow tags the commit that set the version and publishes the GitHub Release from that changelog section. Released sections never change afterwards: CI fails a pull request that edits one. `CONTRIBUTING.md`, "Changelog and releases", has the details.
+
+## Versions and updates
+
+`node tools/orc.mjs --version` prints the version of your checkout. Release notes are in `CHANGELOG.md` and on the [Releases page](https://github.com/Co0pDawg/Orc-istration/releases).
+
+To update, pull the checkout and install again:
+
+```
+git pull
+node tools/orc.mjs sync --apply                  # every tool in activeTools of ~/.orc/config.json
+node tools/orc.mjs install --tool <id> --apply   # or one tool
+```
+
+While the version is 0.x, a minor release may break a command, a `~/.orc/config.json` key or the installed layout, and a patch release never does.
 
 ## Start the local board
 

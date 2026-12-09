@@ -36,7 +36,9 @@ The grouping follows the diff size. On a small diff (15 files or fewer and 300 c
 8. **Run log and metrics.** Write the run log, then capture metrics. Refuted findings get their own rows, already set to `false-positive`.
 9. **Verdicts.** As the session fixes or rejects each finding, its row gets `confirmed`, `false-positive` or `wont-fix`, with the reason and its source.
 
-**Routed agents.** When an explorer's or the verifier's own `routing` entry in `~/.orc/config.json` names another tool first, the panel runs that role there with `orc dispatch`. A routed agent cannot be resumed, so its leads go to the verifier. If the run fails, the role runs in-session instead, and the report and run log say so.
+**Routed agents.** When an explorer's, `review-cold-reader`'s or the verifier's own `routing` entry in `~/.orc/config.json` names another tool first, the panel runs that role there with `orc dispatch`. A routed agent cannot be resumed, so its leads go to the verifier. If the run fails, the role runs in-session instead, and the report and run log say so.
+
+**Blind cold read.** `review-cold-reader` (Mid, read-only) reads the diff without intent (no ticket, commit messages or PR description), and `review-verifier` compares that reading against the change's own account and grades it A-F. A grade of C or worse requires rewriting the PR description before opening the PR, or, before a PR exists, its omissions become what the description must cover ([docs/review-panel.md](https://github.com/Co0pDawg/Orc-istration/blob/main/docs/review-panel.md)).
 
 **Second reviewer.** On a Full change, wrap-up commits the task's work and then runs one refuter once on the first tool in the `refuter` routing entry that ran no refuter in the task. A run that fails is reported, never replaced by the same tool. The outcome is recorded in the review run log and the pull request description.
 

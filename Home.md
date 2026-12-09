@@ -52,9 +52,11 @@ flowchart LR
 | [[The Board]] | The live status board: what it shows, its backends and data model |
 | [[Supported Tools]] | The seven tools: generated files, model mapping, gaps, verification |
 | [[Install And Quick Start]] | Exact commands to build, check and install, the hook scripts, the sprint kit and fewer permission prompts |
+| [[Shared State And Routing]] | `~/.orc/config.json`, `~/.orc/models.json`, routed `dispatch`, `doctor`, `sync` / `--all`, the `setupCheckout` guard and `~/.orc/log` |
 | [[The Git Guard]] | The hook that denies or asks on risky git commands: what it reads, what it misses |
 | [[Repo Standards]] | `STANDARDS.md`: the cited archive, design principles for every project, the setup, how builders and refuters use it |
-| [[Workflows]] | `/start`, `/grill`, `/draft-pr`, `/peer-review`, `/create`, `/fix-ci` and the tracker helper |
+| [[Workflows]] | `/start`, `/grill`, `/draft-pr`, `/peer-review`, `/create`, `/fix-ci`, the tracker helper and helper commands |
+| [[Bench And Queue]] | The Claude Code replay benchmark (`bench`) and unattended GitHub issue queue (`queue`), guard rails and dry-run defaults |
 | [[Sprint Mode]] | A timeboxed build: requirements, slices, the polish ladder, the story page, the bug hunt for existing code, what it waives, and the sprint kit |
 | [[Cost Tracking]] | The cost log, statistics across tasks (`orc stats`), value labels, the first review and the anomaly log |
 | [[Design Decisions]] | Decisions, the alternatives, and why |

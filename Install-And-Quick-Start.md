@@ -120,4 +120,4 @@ Open http://localhost:8377/. `--port N` or `ORC_BOARD_PORT` changes the port; `O
 
 Set up the project's coding standards before its first build (see [[Repo Standards]]). To use the workflows on its tickets, start its rulebook from `templates/AGENTS.md` (see [[Workflows]]).
 
-Next: [[The Git Guard]]
+Next: [[Shared State And Routing]]

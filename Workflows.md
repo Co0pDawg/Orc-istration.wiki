@@ -47,8 +47,18 @@ With `Tracker helper: none`, tracker steps are skipped and the workflow says so.
 
 Generated files (ticket dumps, descriptions, comment bodies) go in the session's scratch folder, never the working tree. Run logs and metrics go in the target repo's `.orc/` folder. In Claude Code, workflows capture metrics with `metrics capture --workflow <name>` (see [[Review Panel]]); a failed capture never stops the run.
 
+## Helper commands
+
+Five `node tools/orc.mjs` subcommands handle mechanical workflow and loop steps across shells without relying on bash-only scripts ([docs/cli.md](https://github.com/Co0pDawg/Orc-istration/blob/main/docs/cli.md#method-tooling)):
+
+- `pr-size --base <ref> --head <ref> [--sensitive <regex>] [--repo-dir <dir>]`: counts product, test and doc lines, prints `score` (`product + min(1000, floor((tests + docs) / 4))`) and `size_tier` (`S`, `M`, `L` or `XL`), plus one `risk: <path>` line per non-test, non-doc path matching the case-insensitive JavaScript regex `--sensitive` (used by `workflows/peer-review.md`).
+- `text-check <file> [--max-words <n>] [--max-bytes <n>] [--ascii]`: prints word and byte counts and, with `--ascii`, lists every line holding a character outside tab or printable ASCII; exits 1 over a limit or on non-ASCII lines (used by `workflows/draft-pr.md`).
+- `poll --every <seconds> --until <regex> [--timeout <seconds>] -- <command> [args...]`: runs a command without a shell every 1 to 3600 seconds until it exits 0 with trimmed stdout matching `--until`; retries non-zero runs, exits 124 at `--timeout` (1 to 86400) and exits 1 if the command cannot start (used by `workflows/fix-ci.md`).
+- `now`: prints the current local time as ISO 8601 with its UTC offset to the second, for board timestamps in any shell.
+- `gate [--dir <dir>] [--out <file>] [--timeout <seconds>] (-- <command> [args...] | --shell "<command line>")`: reruns a brief's Must-verify test command fresh in a builder's worktree before every refuter dispatch and prints one `GATE PASS` or `GATE FAIL` line. `PASS` requires exit 0 and unchanged git status and change hashes; the log must sit outside the work tree, `--shell` takes only the orchestrator's own command line (never a builder report), usage errors exit 2, timeouts exit 124 and start failures exit 127.
+
 ## Not ported
 
 Release cutting, release notes, help-site updates, test-case management and screenshot capture stayed with the repo these workflows came from. Add them to a repo's own docs or skills if it needs them.
 
-Next: [[Sprint Mode]]
+Next: [[Bench And Queue]]

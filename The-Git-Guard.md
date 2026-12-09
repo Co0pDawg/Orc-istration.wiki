@@ -1,8 +1,8 @@
-The git guard is a hook for Claude Code and Antigravity CLI that enforces the rulebook's hard git rules in the harness instead of only in prose. It is a PreToolUse hook on Claude Code's Bash and PowerShell tools and on Antigravity's `run_command` tool: it reads each command before it runs and either lets it through, asks you first, or denies it and sends the reason back to the agent. The source of truth is the "The git guard" section of the repo README, `tools/guard.ps1` and `tools/guard.mjs`.
+The git guard is a hook for Claude Code and Antigravity CLI that enforces the rulebook's hard git rules in the harness instead of only in prose. It is a PreToolUse hook on Claude Code's Bash and PowerShell tools and on Antigravity's `run_command` tool: it reads each command before it runs and either lets it through, asks you first, or denies it and sends the reason back to the agent. The full reference is [docs/git-guard.md](https://github.com/Co0pDawg/Orc-istration/blob/main/docs/git-guard.md), `tools/guard.ps1` and `tools/guard.mjs`.
 
 ## Two variants
 
-`tools/guard.ps1` runs on PowerShell and `tools/guard.mjs` is its Node port. `node tools/orc.mjs hooks --node` wires the Node one; Antigravity always uses it (`hooks --tool antigravity`). Every Bash or PowerShell call pays the hook's start-up: about half a second for the PowerShell variant and about a tenth of a second for the Node variant, averaged over ten runs on one Windows machine. `--node` is the lighter choice.
+`tools/guard.ps1` runs on PowerShell (Claude Code only) and `tools/guard.mjs` is its Node port, used by Claude Code (`node tools/orc.mjs hooks --node`) and Antigravity CLI (`node tools/orc.mjs hooks --tool antigravity`). Every shell call pays the hook's start-up: about half a second for the PowerShell variant and about a tenth of a second for the Node variant, averaged over ten runs on one Windows machine. `--node` is the lighter choice.
 
 ## What it denies
 
@@ -31,7 +31,9 @@ The read-only role prompts also say what the agent's sandbox is, forbid reading 
 
 ## What it asks about
 
-Any force-push (`--force`, `-f`, `--force-with-lease`, `+refspec`), and `git add -A`, `git add --all` or `git add .`. The reason shows in the prompt. In a headless run (`claude -p`, `orc dispatch`) nobody can answer, so an ask acts as a deny.
+Any force-push (`--force`, `-f`, `--force-with-lease`, `+refspec`), and `git add -A`, `git add --all` or `git add .`. The reason shows in the prompt. In a headless Claude Code run (`claude -p`, `orc dispatch`) nobody can answer, so an ask acts as a deny.
+
+On Antigravity, a deny or ask prints `{"decision":"deny"|"ask","reason":"..."}` and an allow prints nothing so Antigravity keeps its own permission prompt. In a headless `agy -p` run the hook fires and honours a deny, but an ask does not stop the command on its own. `orc dispatch` therefore sets `ORC_HEADLESS=1` for the tool it starts, and on an Antigravity payload `guard.mjs` turns any ask into a deny when `ORC_HEADLESS=1` is set. A plain `agy -p` run started by hand does not get that automatically: set `ORC_HEADLESS=1` if you want asks refused.
 
 ## Protected branches
 
@@ -39,7 +41,7 @@ Any force-push (`--force`, `-f`, `--force-with-lease`, `+refspec`), and `git add
 
 ## What it reads
 
-It follows `cd` and `Set-Location`, `git -C <dir>`, chained commands (`&&`, `;`, `|`), line continuations, and shell keywords or wrappers in front of git (`then`, `do`, `!`, `{`, `time`, `env`, `command`, `exec`, `nohup`). It also reads Bash backtick substitution. In the PowerShell tool it reads an assignment in front of git (`$r = git ...`, including typed, braced, property, comma-list and chained targets) and the first command inside a script block (`try {`, `ForEach-Object {`, `if (...) {`, `& {`). It splits blocks only on unquoted braces, so a quoted brace is text. It skips comments, heredoc bodies and PowerShell here-strings, and asks git for the current branch and whether the folder is a linked worktree.
+It follows `cd` and `Set-Location`, `git -C <dir>`, chained commands (`&&`, `;`, `|`), line continuations, and shell keywords or wrappers in front of git (`then`, `do`, `!`, `{`, `time`, `env`, `command`, `exec`, `nohup`). On Antigravity it uses the PowerShell splitter on Windows and the POSIX splitter elsewhere. It also reads Bash backtick substitution. In the PowerShell tool it reads an assignment in front of git (`$r = git ...`, including typed, braced, property, comma-list and chained targets) and the first command inside a script block (`try {`, `ForEach-Object {`, `if (...) {`, `& {`). It splits blocks only on unquoted braces, so a quoted brace is text. It skips comments, heredoc bodies and PowerShell here-strings, and asks git for the current branch and whether the folder is a linked worktree.
 
 ## Fail-open, with one exception
 
@@ -50,6 +52,8 @@ The guard fails open. Bad input, a missing field, a folder it cannot find, or a 
 `adapters/claude-code/settings.example.json` runs `guard.ps1` with `-ExecutionPolicy Bypass`. Under a Restricted or AllSigned policy the script would not start, Claude Code treats that as a non-blocking hook error, and every command would run unguarded. A `settings.json` that already holds the earlier guard line (without the flag) gets the new line beside it from `hooks --apply`; delete the old one.
 
 `install --tool claude-code` copies the hook scripts into `<home>/.claude/tools/`, where the example hooks look for them (see [[Install And Quick Start]]). The exception is a sprint kit (`install --sprint-kit`, see [[Sprint Mode]]): it wires the Node guard into `settings.json` itself, copies only `guard.mjs`, and its `uninstall` removes the entry it added.
+
+For Antigravity, `install --tool antigravity` copies `tools/guard.mjs` into `<home>/.gemini/tools/`. `node tools/orc.mjs hooks --tool antigravity --home <dir> --apply` (dry run without `--apply`) adds or updates only the top-level `orc-guard` key in `<home>/.gemini/config/hooks.json` (`PreToolUse` on `run_command`), keeping every other named hook untouched after a backup. `--remove --apply` deletes `orc-guard`. `uninstall --tool antigravity --apply` removes `orc-guard` (with a backup) when it deletes the `guard.mjs` it runs, and reminds you otherwise; `doctor` checks the hook entry for an active Antigravity (see [[Shared State And Routing]]).
 
 ## What it cannot catch
 

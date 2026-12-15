@@ -49,6 +49,25 @@ Why Light exists: on seven refuter-accepted, test-only pull requests the full pa
 
 **Nits** are fixed by the orchestrator inline only when cheap and in a file already in the diff; otherwise they are logged as not actioned. A builder round is never spent on nits alone.
 
+## Stacked pull requests
+
+A stacked pull request targets another feature branch instead of `main`. If its base merges first and the stacked one is then merged without being retargeted, its commits land on a dead branch, and GitHub still shows it as merged. That happened four times before there was a check.
+
+`node tools/orc.mjs stack-check [--repo-dir <dir>] [--base <branch>] [--json]` reads the repo's pull requests through `gh` (the newest 1000) and changes nothing. It prints one line per case:
+
+| Line | Meaning | What to do |
+|---|---|---|
+| `STRANDED` | Merged after its base had already merged, or into a branch whose own pull request was closed without merging | Re-land the commits with a new pull request into the default branch |
+| `RETARGET` | Still open, but its base pull request is already merged or closed | Retarget it to the branch the line names before merging |
+| `STACKED` | Open, on an open base pull request | Nothing yet: merge the base first, then retarget this one |
+
+It exits 1 on any `STRANDED` or `RETARGET`, 0 otherwise, and 2 when `gh` is missing or fails.
+
+- **Long-lived branches are never a stacked base:** the default branch, `main`, `master`, `develop`, `release/*`, `hotfix/*` and the names in `ORC_PROTECTED_BRANCHES`. A feature pull request into `develop` is never told to retarget.
+- **A re-landed pull request can still show as `STRANDED`.** The check clears it only when the new pull request came from the same head or base branch. One re-landed from a branch with another name stays listed, so confirm by hand that the work is on the default branch.
+
+The wrap-up runs it when a pull request's base is another feature branch, and before calling a stack ready to merge. `/draft-pr` looks up the base pull request itself and adds a `Depends on #<n>` line while it is open.
+
 ## Defects are confirmed by reading the code
 
 When a builder or reviewer reports a defect, the orchestrator reads the code before filing it, and the record says how it was confirmed: reproduced live, or verified by code read. When two agents' findings conflict, the orchestrator reads the code and the test fixture itself before writing a fix.

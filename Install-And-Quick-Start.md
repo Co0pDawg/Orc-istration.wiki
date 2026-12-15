@@ -6,7 +6,7 @@ The generator and installer is one Node script, `tools/orc.mjs`, with no depende
 - A clone of [Orc-istration](https://github.com/Co0pDawg/Orc-istration).
 - For a board: a clone of [Orc-Dashboard](https://github.com/Co0pDawg/Orc-Dashboard).
 
-Run every command from the root of the Orc-istration clone. `node tools/orc.mjs help` lists the eighteen commands (`build`, `check`, `sync`, `golden`, `install`, `uninstall`, `status`, `models`, `brief`, `review-tier`, `costlog`, `calibration`, `corpus`, `metrics`, `dispatch`, `hooks`, `standards`, `help`), and `help <command>` lists its options. The full reference is `docs/cli.md`.
+Run every command from the root of the Orc-istration clone. `node tools/orc.mjs help` lists every command, and `help <command>` lists its options. The full reference is `docs/cli.md`.
 
 ## Build and check
 

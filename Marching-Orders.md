@@ -22,7 +22,16 @@ Scouts and researchers stop at item 8. Item 9, the intent, is the ticket brief p
 
 `node tools/orc.mjs brief new [--role <name>]` prints the template, parsed from `AGENTS.md`; items 9 to 11 appear only for the builder, refuter and debugger, and item 9 is prefilled `n/a` for a builder or debugger; for those three roles item 2 also prints the `Worktree:` line to fill. `brief lint <file>` checks a brief: every item present, in order and filled in, item 4 naming a command, item 6 stating a cap, the `BOARD:` line in its form, and, for a builder, refuter or debugger, a `Worktree:` line in item 2 whose commit is a 7 to 64 character hex hash. For a refuter, item 9 must be a path, the criteria or `none: <why>`: never empty, `n/a`, a placeholder such as `TBD`, or a bare `none`. A brief still on the old ten-item numbering is told that Intent is new at item 9. `dispatch` lints a brief before it runs a role headlessly.
 
-In Claude Code, the `brief` skill runs this loop before a dispatch: `brief new` into the scratchpad, every item filled, then `brief lint` until it passes.
+**Routing.** `brief lint <file> --role <name> [--from <tool id>]` ends with a `next:` line that says how to dispatch. It reads the role's own `routing` entry in `~/.orc/config.json` (`fallback` alone never reroutes a role):
+
+- another available tool comes before the one you are running in: `orc dispatch --role <name> --brief '<path>' --timeout <seconds>`, a headless run on that tool;
+- your tool is first, the role has no entry, or the routed tools are unavailable and yours is next: dispatch the agent in-session by its roster name;
+- no tool in the chain is available: tell the user first;
+- the lint cannot tell which tool you are running in: lint again with `--from <tool id>`. Claude Code is detected; every other tool must pass `--from`.
+
+A headless run cannot be resumed, may not reach the board and has no completion notice. "Routed dispatch" in `orchestration/brief.md` states how the report, REWORK, board writes and tokens work for it.
+
+In Claude Code, the `brief` skill runs this loop before a dispatch: `brief new` into the scratchpad, every item filled, then `brief lint` until it passes, then the dispatch its `next:` line names. `/start` and `/peer-review` follow the same line.
 
 ## Untrusted content
 

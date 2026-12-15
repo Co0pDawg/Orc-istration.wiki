@@ -31,7 +31,7 @@ A test that cannot fail proves nothing. A mutation check makes sure a test can f
 2. Run the test and confirm it goes red.
 3. Restore the code exactly and confirm the test goes green again.
 
-The builder mutation-checks at least one new test per batch and says which. The refuter reruns its own targeted tests in the reviewed tree and runs mutation tests in a throwaway git worktree, so the tree it accepts is exactly the one the builder left. It runs the test once unmutated there first, so a failure that comes from the worktree itself is not read as a kill. For a test that claims something did not happen, the refuter also tries a timing mutation (the action delayed a few hundred milliseconds), because a logic mutation alone can miss a race.
+The builder mutation-checks at least one new or extended test per batch and says which. The refuter reruns its own targeted tests in the reviewed tree and runs mutation tests in a throwaway git worktree, so the tree it accepts is exactly the one the builder left. It runs the test once unmutated there first, so a failure that comes from the worktree itself is not read as a kill. For a test that claims something did not happen, the refuter also tries a timing mutation (the action delayed a few hundred milliseconds), because a logic mutation alone can miss a race.
 
 ## Pre-PR review tiers
 

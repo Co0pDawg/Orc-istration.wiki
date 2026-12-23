@@ -6,6 +6,10 @@ Why: in the cost logs, agent runs take 2 to 7 minutes each, but tasks take hours
 
 Only when the user explicitly asks for a timeboxed build: "sprint mode", "a 45-minute sprint", "sprint 45 min", or the `sprint` skill in Claude Code. The number is the clock in minutes. A sprint as an iteration name ("put this in sprint 45") does not trigger it. It lasts for that one task. It overrides the `Orc orchestration: lite` and `Orc review: lite` modes, and on a `/start` run it skips Step 12 (the review panel).
 
+## The project folder
+
+Before the clock starts, the sprint gets a place of its own, so you see its files and nothing else. A folder you named or opened for the sprint is used as it is. A new build started anywhere else gets a new folder with its own git repository. Work on an existing code base uses that repo, or a separate checkout of it when it is your own. When your app shows files per project (such as Orca), the folder is added there and you are asked to open a session in it, which runs the sprint and starts the clock.
+
 ## Start
 
 1. Note the start time and the deadline. Every status line carries the elapsed time, such as `[12/45 min]`.
@@ -88,6 +92,24 @@ node <setup>/orchestration/sprint/make-story.mjs --events sprint-events.json --m
 ```
 
 `make-story.mjs` checks every event and the meta, exits 1 naming the first bad field (such as `events[3].at`), and warns about a correction missing its `caughtBy`, `fix` or `guard`. The page loads nothing else, so it works opened from disk. It is styled with the shared theme in `orchestration/sprint/theme/`, whose README also describes a hidden look picker.
+
+## Bug hunt: a sprint in an existing code base
+
+Ask for "a 60-minute bug hunt sprint" when the job is to trace and fix bugs in code that already exists, such as an interview round on a legacy code base. The procedure is `orchestration/sprint/bug-hunt.md`; everything on this page still holds except what that file replaces.
+
+1. **Baseline.** Check what the app and its tests connect to before running anything, and point it at local or throwaway services. Then build, run the existing tests and record what was already red.
+2. **Map and rank.** Half a page on how the code flows, then the bugs ordered by the harm they do. You confirm the order.
+3. **One bug at a time.** Reproduce it, trace the root cause, and get your confirmation of the cause before any fix. Then a failing test, the smallest fix, a search for the same mistake elsewhere, and one commit. A bug that will not reproduce within about an eighth of the clock is parked.
+4. **End-to-end tests** for the bugs a user would see, each confirmed able to fail.
+
+| By | 45 min | 60 min | 90 min | State |
+|---|---|---|---|---|
+| a fifth | 9 | 12 | 18 | Baseline recorded, map written, bugs ranked |
+| 70% | 31 | 42 | 63 | Last bug fixed and committed; no new bug after this |
+| five sixths | 37 | 50 | 75 | Freeze: reviews and end-to-end tests in, then a full run |
+| T-5 | 40 | 55 | 85 | Final diff read, app run once, `NOTES.md` up to date |
+
+Up to 3 debuggers can trace other bugs read-only in the meantime; each returns a lead, which stays a lead until it is reproduced. Fixes are made one at a time, and each is reviewed from its commit. One `NOTES.md` (the map, the bug table, baseline against final run, what was left alone) replaces `REQUIREMENTS.md`, `WALKTHROUGH.md` and the sprint report; you still go through each fix together in the chat. The events file, the theme and the story page are skipped.
 
 ## Waived for the sprint
 

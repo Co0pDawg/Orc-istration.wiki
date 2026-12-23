@@ -55,7 +55,7 @@ flowchart LR
 | [[The Git Guard]] | The hook that denies or asks on risky git commands: what it reads, what it misses |
 | [[Repo Standards]] | `STANDARDS.md`: the cited archive, design principles for every project, the setup, how builders and refuters use it |
 | [[Workflows]] | `/start`, `/grill`, `/draft-pr`, `/peer-review`, `/create`, `/fix-ci` and the tracker helper |
-| [[Sprint Mode]] | A timeboxed build: requirements, slices, the polish ladder, the story page, what it waives, and the sprint kit |
+| [[Sprint Mode]] | A timeboxed build: requirements, slices, the polish ladder, the story page, the bug hunt for existing code, what it waives, and the sprint kit |
 | [[Cost Tracking]] | The cost log, statistics across tasks (`orc stats`), value labels, the first review and the anomaly log |
 | [[Design Decisions]] | Decisions, the alternatives, and why |
 | [[Limits And Roadmap]] | What is not verified and what is not done |

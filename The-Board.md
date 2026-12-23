@@ -34,7 +34,7 @@ A machine picks its backend by the address in `board.local.md` beside the rulebo
 | `cards/<id>` | task or builder round | session, order, title, agent, stages[], progress[], note, tokens, commit |
 | `timeline/<yyyy-MM-dd>` | day (Time page) | events, blocks, notes; written only by the worklog sync |
 
-`stages` is an array of `{label, state, started}` with state `done`, `active`, `rework`, `pending` or `skipped`. `progress` is a list of `{at, text}` lines posted by agents. A session's `github` (`"owner/repo"`) makes its ticket and task links open GitHub issues instead of Azure DevOps work items; `pr` is `{id, url, status}` for the draft PR.
+`stages` is an array of `{label, state, started}` with state `done`, `active`, `rework`, `pending` or `skipped`. `progress` is a list of `{at, text}` lines posted by agents; each refuter round adds one that begins `verdict ACCEPT` or `verdict REWORK`, which `costlog` and `stats` count (see [[Cost Tracking]]). A session's `github` (`"owner/repo"`) makes its ticket and task links open GitHub issues instead of Azure DevOps work items; `pr` is `{id, url, status}` for the PR, with status `draft` or `ready`.
 
 Every `at` and `started` comes from the clock at the moment of the write (`date -Iseconds`), never an estimate: estimated times once ran 30 minutes ahead.
 
@@ -46,7 +46,7 @@ Every `at` and `started` comes from the clock at the moment of the write (`date 
 | Dispatch | orchestrator, agent | The card's agent; an event naming the card; the agent turns its stage active |
 | Check-in, heartbeat | orchestrator | A sub-line on the dispatch event when something changed |
 | Report | agent, orchestrator | The stage turns done or rework, the note is set; the orchestrator sets tokens and logs the outcome |
-| Commit, PR opened | orchestrator | The card's commit; the session's draft PR |
+| Commit, PR opened | orchestrator | The card's commit; the session's PR and its status |
 | Finish | orchestrator | Status Done, `completed`, a closing event |
 
 Agents write only their own card: progress lines, note and the one stage their brief names. The session doc and `tokens` are orchestrator work. A failed board write is reported once and never blocks the task.

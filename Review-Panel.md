@@ -71,7 +71,7 @@ The procedure is `review/corpus.md`.
 
 ## Metrics
 
-`node tools/orc.mjs metrics capture` reads a Claude Code session transcript after the run and writes one JSON report of tokens, context and outcomes to `.orc/metrics/`; `metrics report` aggregates them. It counts the verifier's lead verdicts and its finding-verification verdicts apart, reads the run log's `Verification:` line, and counts `(agent)` verdicts apart, as `calibration` does. Reports keep only repo-relative paths and a hashed developer id, and never store prompt text, file contents or agent reports. Other tools write no transcript in that shape, so metrics are Claude Code only (`review/metrics.md`). A run whose log names a routed agent is marked partial, and it and any run that includes it are left out of cost figures.
+`node tools/orc.mjs metrics capture` reads a Claude Code session transcript after the run and writes one JSON report of tokens, context and outcomes to `.orc/metrics/`; `metrics report` aggregates them, counting an agent once when captures of one session overlap. It counts the verifier's lead verdicts and its finding-verification verdicts apart, reads the run log's `Verification:` line, and counts `(agent)` verdicts apart, as `calibration` does. Reports keep only repo-relative paths and a hashed developer id, and never store prompt text, file contents or agent reports. Other tools write no transcript in that shape, so metrics are Claude Code only (`review/metrics.md`). A run whose log names a routed agent is marked partial, and it and any run that includes it are left out of cost figures.
 
 ## Running it
 

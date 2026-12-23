@@ -2,9 +2,9 @@ Every orchestrated task writes one cost record: what each dispatch cost and whet
 
 ## Where records go
 
-`~/.claude/orchestration/log/<date>-<project>-<slug>.md`, outside every project repo, because the roster applies to all of them. The records are local data: not tracked, and not written by `install`. The format is in `orchestration/README.md`. The rulebook also names a `log/TEMPLATE.md` beside the records; it is local too, not in the repo, so a new machine writes its own from that format.
+`~/.orc/log/<date>-<project>-<slug>.md` (under `ORC_DATA_DIR` when set), outside every project repo, because the roster applies to all of them. The records are local data: not tracked, and not written by `install`. Start each one from `orchestration/log/TEMPLATE.md` in the setup checkout; the format is in `orchestration/README.md`.
 
-`node tools/orc.mjs costlog --session <id>` drafts a record from the board: one row per dispatch event, with card tokens in their own table. It reads a local board (`--board <http://localhost:port> --board-repo <dir>`) or a board export file (`--board-export <file>`). Model, value, orchestrator context, loop signal and spec misses are left as `TODO` for the orchestrator. With the artifact board, export the session doc and its cards to a file as `{"sessions": {...}, "cards": {...}}`, keyed by bare ids, and pass it as `--board-export`.
+`node tools/orc.mjs costlog --session <id>` drafts a record from the board: one row per dispatch event, with card tokens in their own table. It reads a local board (`--board <http://localhost:port> --board-repo <dir>`) or a board export file (`--board-export <file>`). It fills REWORK rounds and first-pass ACCEPT from the verdict lines on the cards. Model, value, orchestrator context, spec misses and the rest of the loop signal are left as `TODO` for the orchestrator. With the artifact board, export the session doc and its cards to a file as `{"sessions": {...}, "cards": {...}}`, keyed by bare ids, and pass it as `--board-export`.
 
 In Claude Code, the `wrap-up` skill runs the whole finish of a task: the full test projects once, the diff read, the pre-PR review tier, the docs check, this draft, an anomaly-log line when something odd happened, the handoff note, removing only the worktrees the task created (a fully clean one directly; any other only after you say yes in one question), and the board marked Done.
 
@@ -14,7 +14,7 @@ A dispatch's report, a run that ended with no report, and a process proven gone 
 
 Header lines: date, project, branch, task, outcome (shipped, partial or abandoned, and what verification passed).
 
-One row per dispatch, in order. A continued agent gets its own row with its token delta, not the cumulative figure.
+One row per dispatch, in order. The table is mandatory, because `stats` reads it by column name. A continued agent gets its own row with its token delta, not the cumulative figure.
 
 | Column | Meaning |
 |---|---|
@@ -22,15 +22,35 @@ One row per dispatch, in order. A continued agent gets its own row with its toke
 | Agent | Roster name, or the orchestrator for inline work |
 | Model | As run |
 | Purpose | One line |
+| Card | The board card it worked on, or `-` |
 | Tokens | From the completion notice |
 | Tools | Tool uses |
 | Time | Minutes |
-| Result | ACCEPT, REWORK, DONE, BLOCKED, PARTIAL, QUESTION, rows located; or how a dispatch ended without a report: `no report (exited)`, `no report (timed out)`, `unknown (may still run)` |
+| Result | Starts with a status word, then free text: ACCEPT, REWORK, DONE, BLOCKED, PARTIAL, QUESTION, rows located; or how a dispatch ended without a report: `no report (exited)`, `no report (timed out)`, `unknown (may still run)` |
 | Value | `earned`, `marginal` or `waste`, with the reason |
 
-Below the table: **Totals** (tokens, wall clock, and the orchestrator's own context size at start and end), **Loop signal** (what the builder and refuter loop caught, including SPEC VS INTENT entries and REWORK rounds, and which pre-PR review tier was used), and **Spec misses** (anything the marching orders got wrong that cost a dispatch).
+Below the table: **Totals** (tokens, wall clock, and the orchestrator's own context size at start and end), **Loop signal** (what the builder and refuter loop caught, including REWORK rounds, first-pass ACCEPTs and SPEC VS INTENT entries, each line starting with a number), and **Spec misses** (anything the marching orders got wrong that cost a dispatch).
 
-The Loop signal carries an **Escaped defects** line: one line per defect found after the loop accepted, giving what it was, who caught it (review panel, teammate, live run or owner) and why the loop missed it, or `none`. It is the evidence the tier rules are tuned on, and it is the recall side of the loop: the refuter's must-fixes show what it caught, and this line shows what it did not. `costlog` drafts it as a `TODO` for the orchestrator.
+The Loop signal carries an **Escaped defects** line: a count, `none`, or `not yet known` while a review or live check has still to run. Under it goes one line per defect found after the loop accepted: `found by <who>; lane <lane>: <what>; missed because <why>`. It is the evidence the tier rules are tuned on, and it is the recall side of the loop: the refuter's must-fixes show what it caught, and this line shows what it did not. `costlog` drafts it as a `TODO` for the orchestrator.
+
+## Statistics across tasks
+
+`node tools/orc.mjs stats` turns the records into one report on how the loop is doing. It only reads, and prints markdown (`--out <file>` saves it).
+
+| Source | Default | What it gives |
+|---|---|---|
+| Cost logs | `~/.orc/log` | Dispatches by role and engine, builder and refuter results, the loop signal |
+| The board | the board in `~/.orc/config.json` | First-pass ACCEPT and REWORK per task |
+| Review run logs | `.orc/reviews` in the current repo | Leads, verification, and escaped defects by who caught them |
+| Review metrics | `.orc/metrics` in the current repo | Panel agents, each counted once per session, with API-equivalent cost |
+
+Narrow it with `--since` and `--until` (dates), and `--include` and `--exclude` (patterns matched against log and session names):
+
+```
+node tools/orc.mjs stats --since 2026-12-01 --include my-project
+```
+
+Read the **Coverage** table first. A source it cannot find is skipped with a note, not an error, so a mistyped folder shows up there. A line it cannot read is counted as unparsed, never as zero, and the appendix names the logs to fix. Metrics reports are never filtered. For precision and recall per review lane, use `calibration` (see [[Review Panel]]).
 
 ## The value labels
 

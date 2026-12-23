@@ -28,7 +28,7 @@ Roles name a tier, never a model. `models.json` maps tiers to models per tool, a
 3. **Build.** A builder implements exactly the spec, runs the build and the filtered tests for what it touched, and mutation-checks at least one new or extended test. It follows the repo's `STANDARDS.md` sections for the stacks it touches; the refuter checks the diff against their review checklists. If the spec cannot be met inside scope, it stops and reports BLOCKED.
 4. **Refute.** A fresh refuter starts from the ticket's intent and the diff, then reads the whole changed files, searches for other callers, reruns the tests itself, mutation-checks them in a throwaway worktree, and checks the spec line by line and against the intent. It returns ACCEPT or REWORK with must-fixes.
 5. **Integrate.** The orchestrator reads the diff, runs each full test project once in the background while the refuter does its static pass, and picks a pre-PR review tier: Light, or Full, which runs the [[Review Panel]] (see [[Review And Quality]]).
-6. **Pull request.** The orchestrator opens a draft pull request for a person to review.
+6. **Pull request.** The orchestrator opens a draft pull request for a person to review. In a repo under your own GitHub account, it marks the PR ready for review once CI and the reviews have passed, so "ready" means it is your turn; in any other repo the PR stays a draft.
 
 ## The rework rule
 

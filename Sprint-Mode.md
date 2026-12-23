@@ -10,10 +10,11 @@ Only when the user explicitly asks for a timeboxed build: "sprint mode", "a 45-m
 
 1. Note the start time and the deadline. Every status line carries the elapsed time, such as `[12/45 min]`.
 2. Create a branch (never `main` or `develop`) and an empty `sprint-events.json` at the project root.
-3. Run Discover, or take the given brief.
-4. Restate the goal in one sentence and the demo to show at the end.
-5. Copy `skills/sprint/theme/` from the setup checkout into the project (for example `src/theme/`), for the story page and any UI.
-6. Plan at most 3 vertical slices, each runnable on its own and each naming the acceptance criteria it delivers. Slice 1 is the thinnest end-to-end path (a walking skeleton).
+3. Say who does the work: which model builds, which model reviews, and why.
+4. Run Discover, or take the given brief and grill it.
+5. Restate the goal in one sentence and the demo to show at the end.
+6. Copy `orchestration/sprint/theme/` from the setup checkout into the project (for example `src/theme/`), for the story page and any UI.
+7. Plan at most 3 vertical slices, each runnable on its own and each naming the acceptance criteria it delivers. Slice 1 is the thinnest end-to-end path (a walking skeleton).
 
 ## Discover: the requirements phase
 
@@ -24,9 +25,13 @@ The sprint starts by finding out what the client needs, on the clock. The user l
 
 The output is `REQUIREMENTS.md`: the client's goal, who uses it, numbered testable acceptance criteria (`AC-1`, `AC-2`, ...), assumptions marked confirmed or open, out of scope, and open questions. The client agrees to it, and it is the first commit ("Requirements agreed").
 
-With a finished brief instead, discovery is skipped: the brief is copied into `REQUIREMENTS.md` marked "as given" and committed as "Requirements as given". A given brief is never presented as discovered.
+With a finished brief instead, discovery is skipped: the brief is copied into `REQUIREMENTS.md` marked "as given" and committed as "Requirements as given", then grilled. A given brief is never presented as discovered.
 
 **Traceability.** Each slice names its ACs, test names carry the AC id they prove (`AC-2: rejects an end time before the start`), and the sprint report maps each AC to its code and test. A change request mid-sprint updates `REQUIREMENTS.md` with when and why, and gets a decision: in scope or deferred.
+
+## Grill the brief
+
+A finished brief still has gaps. Before any feature code, the AI reads it against how the domain normally works and asks one round of at most 4 questions, only those whose answer would change the code, each with a recommended answer. Work that no answer can change (the project skeleton, the install) starts in the background first, so the clock keeps moving. Skipping a question accepts the recommendation. In a live sprint, the questions meant for the interviewer are marked and worded to be read aloud. Answers go into `REQUIREMENTS.md` as settled decisions; smaller gaps become open assumptions.
 
 ## The events file
 
@@ -36,19 +41,24 @@ With a finished brief instead, discovery is skipped: the brief is copied into `R
 
 | By (45-minute clock) | State |
 |---|---|
-| ~8 min | `REQUIREMENTS.md` agreed (or copied as given) and committed; the slice plan written |
+| ~8 min | `REQUIREMENTS.md` agreed and committed (a given brief: copied and grilled by ~5 min); the slice plan written |
 | ~20 min | Slice 1 runs end to end and is committed (~15 min with a given brief) |
-| Core done | The last slice is committed: the time is noted, and in practice mode the hidden list and score are revealed |
+| Core done | The last slice is committed: the time is noted, and in practice mode the hidden list and score are revealed; then the walkthrough, and the polish ladder starts |
 | T-10 | Feature freeze: no new slices or code rungs, only fixes to what exists |
-| T-5 | Final diff read done, app run once, committed |
+| T-5 | Walkthrough up to date, final diff read done, app run once, committed |
 
 The marks scale with the clock. A slice that misses its mark loses scope; the mark does not move. At T-10, anything unfinished is reverted or left behind a clear "not done" note, never shipped half-wired.
+
+## The walkthrough
+
+The agents can finish long before you understand the result, and you are the one who has to explain it. As soon as the core is complete, the orchestrator writes `WALKTHROUGH.md` from the committed code and shows it in the chat in full: a one-minute summary, one run followed with real values, the 2 to 4 focus points where a mistake would cost the most (with `file:line`), the catches, the decisions, the limits, and how to see it yourself. It takes about 5 minutes to read. It then offers 3 questions to check that it landed. Practice questions and coaching stay in the chat, never in the file.
 
 ## The loop, shrunk
 
 - **Inline first:** the orchestrator does a slice itself when it takes under about ten tool calls.
 - **One builder,** resumed for each slice so it keeps its context. The brief needs only items 1 to 5.
 - **Pipelining:** while the builder works on the next slice, a Mid-tier refuter reviews the last slice from its commit, never from the working tree the builder is editing, reporting only must-fixes in at most 15 lines. Should-fixes are logged for the polish ladder.
+- **A reviewer on another tool (optional):** `sprint.reviewer` in `~/.orc/config.json`, such as `{ "tool": "codex", "model": "<model>" }`, sends the reviews there. If that run cannot start, times out or returns no verdict, the in-session refuter reviews instead and you are told why.
 - **One rework round** per slice. Whatever is left after it, the orchestrator fixes inline or cuts.
 - **A commit per green slice,** so there is always a demoable state.
 - **Smoke tests** that prove the demo; edge cases wait for the polish ladder, and a full suite runs only at the end, only if it takes under 2 minutes.
@@ -59,38 +69,42 @@ Finishing the slices early is not the end of the sprint: the time left goes into
 
 1. **Review fixes:** the refuters' logged should-fixes, each with a test.
 2. **Edge-case tests:** the bad inputs and boundaries the refuters probed by hand.
-3. **API and usage docs:** OpenAPI for a web API, `--help` for a command-line tool, or a `.http` file or curl demo.
-4. **A small UI or mockup,** when it shows the work better, styled with the copied theme.
-5. **README:** what it does, how to run and test it, the design decisions and what would come next.
-6. **Sprint report:** requirements discovered or given, each AC mapped to code and test, the ACs met, the practice score, a timeline from `git log`, the refuters' verdicts, the self-corrections, what was cut, and a plain statement of how AI was used and who drove.
+3. **Break it on purpose** (mutation testing): 10 to 20 single-line changes to the rules that guard money, data, access and concurrency, each in a throwaway copy. A change no test notices is a gap.
+4. **Test it from outside:** generated requests against a web API's own schema, or one end-to-end run of a UI's main flow.
+5. **API and usage docs:** OpenAPI for a web API, `--help` for a command-line tool, or a `.http` file or curl demo.
+6. **A small UI or mockup,** when it shows the work better, styled with the copied theme.
+7. **README:** what it does, how to run and test it, the design decisions and what would come next.
+8. **Sprint report:** requirements discovered or given, each AC mapped to code and test, the ACs met, the practice score, a timeline from `git log`, the refuters' verdicts, the self-corrections, what was cut, and a plain statement of how AI was used and who drove.
+9. **The review panel,** only with 30 minutes or more left and your yes, since it is the most expensive rung. It starts after rung 4 and runs while the docs rungs are written.
 
-Polish never changes behaviour the brief defines unless a test covers it. Code rungs (1 to 4) get a refuter like a slice and stop at T-10; the docs-only rungs may be written between T-10 and T-5.
+Polish never changes behaviour the brief defines unless a test covers it. Code rungs (1 to 6) get a refuter like a slice and stop at T-10; the docs-only rungs may be written between T-10 and T-5.
 
 ## The story page
 
 The sprint report rung also produces `docs/story.html`, "How this was built". The orchestrator writes `story-meta.json` (title, clock, start, deadline, core-complete time, each AC with `met` or `not met`, tests passed, and the practice score), then runs:
 
 ```
-node <setup>/skills/sprint/make-story.mjs --events sprint-events.json --meta story-meta.json --out docs/story.html
+node <setup>/orchestration/sprint/make-story.mjs --events sprint-events.json --meta story-meta.json --out docs/story.html
 ```
 
-`make-story.mjs` checks every event and the meta, exits 1 naming the first bad field (such as `events[3].at`), and warns about a correction missing its `caughtBy`, `fix` or `guard`. The page loads nothing else, so it works opened from disk. It is styled with the shared theme in `skills/sprint/theme/`, whose README also describes a hidden look picker.
+`make-story.mjs` checks every event and the meta, exits 1 naming the first bad field (such as `events[3].at`), and warns about a correction missing its `caughtBy`, `fix` or `guard`. The page loads nothing else, so it works opened from disk. It is styled with the shared theme in `orchestration/sprint/theme/`, whose README also describes a hidden look picker.
 
 ## Waived for the sprint
 
-The board, the standards setup, scouts and researchers, marching-orders items 6 to 11, the Light/Full pre-PR review (run `/pre-pr-review` after the clock if the work will ship), the second rework round, the separate live-app builder, the cost log, the durable-rules question and the handoff doc.
+The board, the standards setup, scouts and researchers, marching-orders items 6 to 11, the Light/Full pre-PR review (run `/pre-pr-review` after the clock if the work will ship, or as the ladder's last rung), the second rework round, the separate live-app builder, the cost log, the durable-rules question and the handoff doc.
 
 ## Never waived
 
 - The orchestrator reads the final diff.
+- You get the walkthrough, even when the core finishes late.
 - The app runs once, for real, before the deadline.
-- No commits to `main` or `develop`; PRs are drafts.
+- No commits to `main` or `develop`; PRs open as drafts.
 - Anything destructive or outward-facing is confirmed first.
 - No migrations against a non-local database, and no secrets in the code.
 
 ## Finish
 
-The sprint ends at T-5, not when the slices land. If every rung is done before T-5, it may end then, after the final diff read, the real run and the commit. The report is under 10 lines: what works, the ACs met out of the total, the practice score, the polish rungs done, what was cut, known defects, the branch and last commit, when the core was complete and the total elapsed time. It points to the package: whichever of the README, the sprint report, the story page and a UI exist.
+The sprint ends at T-5, not when the slices land. If every rung is done before T-5, it may end then, after the final diff read, the real run and the commit. The report is under 10 lines: what works, the ACs met out of the total, the practice score, the polish rungs done, what was cut, known defects, the branch and last commit, when the core was complete and the total elapsed time. It points to the package: the walkthrough and whichever of the README, the sprint report, the story page and a UI exist.
 
 ## On a borrowed machine: the sprint kit
 

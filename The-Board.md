@@ -8,6 +8,9 @@ The page code lives in [Orc-Dashboard](https://github.com/Co0pDawg/Orc-Dashboard
 
 - A session block per orchestrated task, with its status, its current step and an activity log of dispatches and reports.
 - A card per task, with its stages (for example Build, Refute, Commit), the agent working it, its last progress lines, its note, tokens and commit.
+- A **Timeline** button on the activity log. It switches every log to its main moments, each with a badge such as "Builder started", "Refuter found 3" or "Found bug". A line the page cannot place is a note behind "Show N notes".
+- A sprint panel for a timed build or bug hunt: the clock, requirements met, tests passing and the mistakes caught on the way (see [[Sprint Mode]]).
+- Token totals: the day's in the top bar (each card counts once, on the day it was last updated) and each session's in its header.
 - A "quiet" timer since the newest event or progress line, which turns amber after 45 minutes.
 - Two skins: Sleek (light and dark) and 1337 (a terminal screen), with built-in color themes and a theme editor (Settings > Customize colors).
 
@@ -30,7 +33,7 @@ A machine picks its backend by the Board line `install` writes into the rulebook
 
 | Collection | One document per | Main fields |
 |---|---|---|
-| `sessions/<date>-<project>-<slug>` | orchestrated task | title, ticket, branch, status, started, updated, now, completed, ado, github, pr, events[] |
+| `sessions/<date>-<project>-<slug>` | orchestrated task | title, ticket, branch, status, started, updated, now, completed, ado, github, pr, sprint, events[] |
 | `cards/<id>` | task or builder round | session, order, title, agent, stages[], progress[], note, tokens, commit |
 | `timeline/<yyyy-MM-dd>` | day (Time page) | events, blocks, notes; written only by the worklog sync |
 
@@ -46,6 +49,7 @@ Every `at` and `started` comes from the clock at the moment of the write (`date 
 | Dispatch | orchestrator, agent | The card's agent; an event naming the card; the agent turns its stage active |
 | Check-in, heartbeat | orchestrator | A sub-line on the dispatch event when something changed |
 | Report | agent, orchestrator | The stage turns done or rework, the note is set; the orchestrator sets tokens and logs the outcome |
+| Bug found | orchestrator | An event with `--kind correction`, which the Timeline shows as "Found bug" |
 | Commit, PR opened | orchestrator | The card's commit; the session's PR and its status |
 | Finish | orchestrator | Status Done, `completed`, a closing event |
 

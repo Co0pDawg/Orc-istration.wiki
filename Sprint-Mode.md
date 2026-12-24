@@ -1,4 +1,4 @@
-Sprint mode is a timeboxed build: something working and reviewed inside a fixed clock, 45 minutes by default, such as a live AI-assisted interview exercise or a spike. It keeps the core of the build loop (a spec, a builder, an adversarial read, the orchestrator's own diff read) and drops the ceremony that dominates wall clock on normal tasks. The sprint delivers a package, not only a build: agreed requirements, the working app, and whatever polish the clock allows, ending in a "How this was built" story page. The procedure is `orchestration/sprint.md`.
+Sprint mode is a timeboxed build: something working and reviewed inside a fixed clock, 45 minutes by default, such as a live AI-assisted interview exercise or a spike. It keeps the core of the build loop (a spec, a builder, an adversarial read, the orchestrator's own diff read) and drops the ceremony that dominates wall clock on normal tasks. The sprint delivers a package, not only a build: agreed requirements, the working app, and whatever polish the clock allows. You can follow it live on [[The Board]] while it runs. The procedure is `orchestration/sprint.md`.
 
 Why: in the cost logs, agent runs take 2 to 7 minutes each, but tasks take hours. One multi-slice task ran 3h 40m, most of it rework chains, a three-reviewer pre-PR stage and a long fix round. Sprint mode cuts those, not the agents.
 
@@ -13,7 +13,7 @@ Before the clock starts, the sprint gets a place of its own, so you see its file
 ## Start
 
 1. Note the start time and the deadline. Every status line carries the elapsed time, such as `[12/45 min]`.
-2. Create a branch (never `main` or `develop`) and an empty `sprint-events.json` at the project root.
+2. Create a branch (never `main` or `develop`) and start the sprint record (below). With a local board, you get its address and the sprint is live there.
 3. Say who does the work: which model builds, which model reviews, and why.
 4. Run Discover, or take the given brief and grill it.
 5. Restate the goal in one sentence and the demo to show at the end.
@@ -37,9 +37,28 @@ With a finished brief instead, discovery is skipped: the brief is copied into `R
 
 A finished brief still has gaps. Before any feature code, the AI reads it against how the domain normally works and asks one round of at most 4 questions, only those whose answer would change the code, each with a recommended answer. Work that no answer can change (the project skeleton, the install) starts in the background first, so the clock keeps moving. Skipping a question accepts the recommendation. In a live sprint, the questions meant for the interviewer are marked and worded to be read aloud. Answers go into `REQUIREMENTS.md` as settled decisions; smaller gaps become open assumptions.
 
-## The events file
+## The sprint record
 
-`sprint-events.json` records decisions, reviews and self-corrections as they happen, so the story is never rebuilt from memory. Each entry has a time read from the clock (ISO with offset), a `kind` (`requirement`, `decision`, `build`, `review`, `correction` or `milestone`) and a title. A `correction` also says what caught it (`caughtBy`), how it was fixed (`fix`) and the guard added (`guard`, such as a regression test). Something noticed late is written at the time it was noticed with `"late": true`, never back-dated. If the tests missed a defect a reviewer caught, the entry says so.
+`orchestration/sprint/sprint-log.mjs` records the sprint as it happens, so the story is never rebuilt from memory. It is one command per moment, run by the orchestrator only:
+
+| Command | Records |
+|---|---|
+| `start` | The title, clock, kind (`build` or `bug-hunt`) and branch |
+| `acs`, `met`, `unmet` | The requirements from `REQUIREMENTS.md`, and which are met |
+| `item` | A slice or a bug, its stages and its commit; `--cut --note <why>` for one dropped |
+| `event` | A `requirement`, `decision`, `build`, `review`, `correction` or `milestone` |
+| `tests` | Passed and total |
+| `core`, `hidden` | Core complete, then the practice score (refused before core complete) |
+| `finish` | The end; later writes are refused |
+| `sync` | Sends the record to the board again |
+
+It writes `sprint-events.json` and `story-meta.json` in the project root, or in the folder `--dir` names, and stamps every entry from the clock. A `correction` also says what caught it (`--caught-by`), how it was fixed (`--fix`) and the guard added (`--guard`, such as a regression test). Something noticed late takes `--late`, never a back-dated time. If the tests missed a defect a reviewer caught, the entry says so. `--stdin` takes the text as JSON, for quotes and backticks a shell would change.
+
+### Live on the board
+
+When `~/.orc/config.json` names a local board, each command also updates it: a session with the clock, the requirements met, the tests and the catches, and one card per slice or bug. The **Timeline** button on [[The Board]] shows the main moments, with "Found bug" for each correction.
+
+The local files are the source of truth and the board is a copy, so a board problem never holds up the sprint: the record is saved, one line says the board was not updated, and the next command that reaches the board brings it up to date. A board that hangs or fails slowly is left alone for two minutes. With no board, only the files are written.
 
 ## The clock
 
@@ -85,7 +104,7 @@ Polish never changes behaviour the brief defines unless a test covers it. Code r
 
 ## The story page
 
-The sprint report rung also produces `docs/story.html`, "How this was built". The orchestrator writes `story-meta.json` (title, clock, start, deadline, core-complete time, each AC with `met` or `not met`, tests passed, and the practice score), then runs:
+`docs/story.html`, "How this was built", is an optional export of the sprint record, for a reader who cannot see your board (an interviewer, someone reading the repo), when there is no board, or when you ask for it. Run it after `finish`:
 
 ```
 node <setup>/orchestration/sprint/make-story.mjs --events sprint-events.json --meta story-meta.json --out docs/story.html
@@ -109,11 +128,11 @@ Ask for "a 60-minute bug hunt sprint" when the job is to trace and fix bugs in c
 | five sixths | 37 | 50 | 75 | Freeze: reviews and end-to-end tests in, then a full run |
 | T-5 | 40 | 55 | 85 | Final diff read, app run once, `NOTES.md` up to date |
 
-Up to 3 debuggers can trace other bugs read-only in the meantime; each returns a lead, which stays a lead until it is reproduced. Fixes are made one at a time, and each is reviewed from its commit. One `NOTES.md` (the map, the bug table, baseline against final run, what was left alone) replaces `REQUIREMENTS.md`, `WALKTHROUGH.md` and the sprint report; you still go through each fix together in the chat. The events file, the theme and the story page are skipped.
+Up to 3 debuggers can trace other bugs read-only in the meantime; each returns a lead, which stays a lead until it is reproduced. Fixes are made one at a time, and each is reviewed from its commit. One `NOTES.md` (the map, the bug table, baseline against final run, what was left alone) replaces `REQUIREMENTS.md`, `WALKTHROUGH.md` and the sprint report; you still go through each fix together in the chat. The sprint record is kept outside the repo, under `~/.orc/sprints/`, because the repo belongs to someone else, and the board shows one card per bug. The theme is skipped, and the story page is optional.
 
 ## Waived for the sprint
 
-The board, the standards setup, scouts and researchers, marching-orders items 6 to 11, the Light/Full pre-PR review (run `/pre-pr-review` after the clock if the work will ship, or as the ladder's last rung), the second rework round, the separate live-app builder, the cost log, the durable-rules question and the handoff doc.
+The full board protocol (the sprint record replaces it), the standards setup, scouts and researchers, marching-orders items 6 to 11, the Light/Full pre-PR review (run `/pre-pr-review` after the clock if the work will ship, or as the ladder's last rung), the second rework round, the separate live-app builder, the cost log, the durable-rules question and the handoff doc.
 
 ## Never waived
 
@@ -126,7 +145,7 @@ The board, the standards setup, scouts and researchers, marching-orders items 6 
 
 ## Finish
 
-The sprint ends at T-5, not when the slices land. If every rung is done before T-5, it may end then, after the final diff read, the real run and the commit. The report is under 10 lines: what works, the ACs met out of the total, the practice score, the polish rungs done, what was cut, known defects, the branch and last commit, when the core was complete and the total elapsed time. It points to the package: the walkthrough and whichever of the README, the sprint report, the story page and a UI exist.
+The sprint ends at T-5, not when the slices land. If every rung is done before T-5, it may end then, after the final diff read, the real run and the commit. The report is under 10 lines: what works, the ACs met out of the total, the practice score, the polish rungs done, what was cut, known defects, the branch and last commit, when the core was complete and the total elapsed time. It points to the package: the walkthrough and whichever of the README, the sprint report, the story page and a UI exist. `finish` closes the record, and the board shows the sprint as Done.
 
 ## On a borrowed machine: the sprint kit
 

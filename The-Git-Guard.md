@@ -27,7 +27,7 @@ It knows `sh`, `bash`, `zsh`, `dash`, `ksh`, `busybox`, `pwsh`, `powershell`, `c
 
 The main session, builders and debuggers are not judged this way: for them the guard does not look inside a wrapper.
 
-The read-only role prompts also say what the agent's sandbox is, forbid reading credentials, and tell it to report a blocked command instead of working around it.
+The read-only role prompts also say what the agent's sandbox is, forbid reading credentials, and tell it to report a blocked command instead of working around it. The builder and debugger prompts forbid reading or using a credential their orders do not name, and carry the same rule on blocked commands.
 
 ## What it asks about
 
@@ -79,7 +79,7 @@ For the commit cases above, the push rule is the backstop: such a commit still c
 
 ## Secret files
 
-`settings.example.json` also carries a `permissions.deny` block: `Read(.env)`, `Read(.env.*)`, `Read(**/.credentials.json)` and `Read(~/.claude/.credentials.json)`. Claude Code applies them to its file tools and to shell commands that name the file (`cat .env`). They do not cover a command that reads without naming the file (`grep -r key .`) or a script that opens the file itself. `hooks --apply` merges only the `hooks` block, so copy `permissions` by hand if you want it.
+`settings.example.json` also carries a `permissions.deny` block: `Read(.env)`, `Read(.env.*)`, `Read(**/.credentials.json)`, `Read(~/.claude/.credentials.json)`, `Read(~/.ssh/**)`, `Read(~/.aws/**)` and `Read(~/.git-credentials)`. Claude Code applies them to its file tools and to shell commands that name the file (`cat .env`). They do not cover a command that reads without naming the file (`grep -r key .`) or a script that opens the file itself. `hooks --apply` merges only the `hooks` block, so copy `permissions` by hand if you want it.
 
 ## Merging
 

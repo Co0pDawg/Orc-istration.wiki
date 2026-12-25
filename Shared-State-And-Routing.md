@@ -88,6 +88,7 @@ Three tools have headless recipes; every other tool exits 1 with "no headless re
 - `sprint.reviewer.tool` (`WARN` when it has no headless recipe);
 - the routing table (every role's chain and which tool would run; `FAIL` if a routed role has no available tool);
 - the board (missing `board.repo` for a local address is `FAIL`; a `localhost` or `127.0.0.1` URL gets one `GET /api/health` with a 3 s timeout and no redirects);
+- the logs in `~/.orc/log`: anomaly lines due for promotion or a fix and not closed, and cost logs of the last 7 days that fail `costlog check` (both `WARN`);
 - retired `~/.claude/board.local.md`, unrecorded hand-copied `board-reminder.{ps1,mjs}` scripts that differ from the checkout, and unrecorded non-generated files at Claude Code generated skill or command paths.
 
 ## `install --all`, `status --all` and `sync`
